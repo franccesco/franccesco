@@ -449,12 +449,14 @@ main { flex: 1; }
 .article-body th { color: var(--fg-muted); font-weight: 500; }
 
 /* -------------------------------------------------
-   Essay figures (visuals.js) — a framed box inside the text that plays when
-   the reader scrolls to it. Anything with data-at starts hidden and is shown
-   when it gets the class "on".
+   Essay figures (visuals.js) — a framed box that plays when the reader gets
+   to it. Anything with data-at starts hidden and is shown when it gets the
+   class "on". The box is laid out by its own width, not the screen's, so it
+   looks the same in a phone's column and in the margin of a wide screen.
    ------------------------------------------------- */
-.article-body figure[data-viz] {
-  margin: 1.8em 0;
+.article-body figure[data-viz] { margin: 1.8em 0; }
+.viz-card {
+  container: viz / inline-size;
   border: 1px solid var(--divider);
   border-radius: var(--r-3);
   background: var(--bg-elev);
@@ -793,7 +795,7 @@ main { flex: 1; }
 .vz-log em { display: block; color: var(--fg-subtle); font-size: 11px; font-style: normal; }
 .vz-log .miss em { color: var(--accent); }
 
-@media (max-width: 600px) {
+@container viz (max-width: 600px) {
   .viz-stage { padding: 16px 12px 14px; }
   .vz-cols { grid-template-columns: 1fr; }
   .vz-cost { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
@@ -812,6 +814,87 @@ main { flex: 1; }
   .vz-switch { padding: 12px 11px; }
   .vz-fresh { min-height: 44px; }
 }
+
+/* -------------------------------------------------
+   Figures beside the text — wide screens only (visuals.js turns it on).
+   The figures leave the column, so the text reads without a break, and the
+   margin on its right becomes a stage that shows one figure at a time. Each
+   one is tied to the paragraph before it: a marker on the paragraph's edge,
+   and a line from the marker to the figure while it is on stage.
+   ------------------------------------------------- */
+:root {
+  --beside-gap: 52px;     /* between the column and a figure */
+  --beside-edge: 32px;    /* between a figure and the edge of the screen */
+  --beside: clamp(340px, 29vw, 440px);
+  /* The column sits in the middle of the screen. Where the margin is too
+     narrow for a figure, the whole page moves left by what is missing. */
+  --beside-shift: max(0px, var(--beside) + var(--beside-gap) + var(--beside-edge) - (100vw - var(--measure)) / 2);
+}
+@media (min-width: 1180px) {
+  .wrap-beside { position: relative; left: calc(-1 * var(--beside-shift)); }
+}
+
+.railed { position: relative; }
+/* Every figure element becomes an unseen slot as tall as the essay, all in
+   the same place. The box inside is held in the middle of the screen
+   (visuals.js sets `top` from its height), and only the one on stage shows. */
+.article-body.railed figure[data-viz] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% + var(--beside-gap));
+  width: var(--beside);
+  margin: 0;
+  pointer-events: none;
+}
+.railed .viz-card {
+  position: sticky;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(20px);
+  transition: opacity 320ms var(--ease), transform 420ms var(--ease), visibility 0s 320ms;
+}
+.railed .viz-on .viz-card {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 420ms var(--ease) 80ms, transform 520ms var(--ease) 80ms, visibility 0s;
+}
+
+/* The marker on the paragraph a figure belongs to. */
+.railed .viz-anchor { position: relative; }
+.railed .viz-anchor::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: -20px;
+  bottom: 3px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--divider-strong);
+  transition: background 420ms var(--ease);
+}
+.railed .viz-anchor-on::after { background: var(--accent); }
+
+/* The lines, drawn over the essay in its own coordinates. A line draws itself
+   from the paragraph to the figure when the figure comes into play. */
+.viz-links { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.viz-link path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 520ms var(--ease);
+}
+.viz-link circle { fill: var(--accent); opacity: 0; transition: opacity 200ms var(--ease); }
+.viz-link.on path { stroke-dashoffset: 0; }
+.viz-link.on circle { opacity: 1; transition-delay: 420ms; }
 
 /* PrismJS tokens, using only theme colors so they read in both themes. */
 .article-body .token.comment,
@@ -913,5 +996,5 @@ main { flex: 1; }
 }
 
 @media print {
-  .mast-nav, .more, .foot, .viz-replay { display: none; }
+  .mast-nav, .more, .foot, .viz-replay, .viz-links { display: none; }
 }
