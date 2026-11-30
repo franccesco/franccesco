@@ -819,8 +819,8 @@ main { flex: 1; }
    Figures beside the text — wide screens only (visuals.js turns it on).
    The figures leave the column, so the text reads without a break, and the
    margin on its right becomes a stage that shows one figure at a time. Each
-   one is tied to the paragraph before it: a marker on the paragraph's edge,
-   and a line from the marker to the figure while it is on stage.
+   one is tied to the paragraph before it: the paragraph is underlined, and a
+   dotted line runs from the underline to the figure while it is on stage.
    ------------------------------------------------- */
 :root {
   --beside-gap: 52px;     /* between the column and a figure */
@@ -865,36 +865,35 @@ main { flex: 1; }
   transition: opacity 420ms var(--ease) 80ms, transform 520ms var(--ease) 80ms, visibility 0s;
 }
 
-/* The marker on the paragraph a figure belongs to. */
-.railed .viz-anchor { position: relative; }
-.railed .viz-anchor::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  right: -20px;
-  bottom: 3px;
-  width: 2px;
-  border-radius: 1px;
-  background: var(--divider-strong);
-  transition: background 420ms var(--ease);
+/* The paragraph a figure belongs to is underlined while its figure is on
+   stage, and a dotted line carries on from the end of the underline to the
+   figure. For a moment the dots run toward the figure. */
+.railed .viz-anchor {
+  text-decoration: underline dotted transparent;
+  text-decoration-thickness: 1.5px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 420ms var(--ease);
 }
-.railed .viz-anchor-on::after { background: var(--accent); }
+.railed .viz-anchor-on { text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); }
 
-/* The lines, drawn over the essay in its own coordinates. A line draws itself
-   from the paragraph to the figure when the figure comes into play. */
-.viz-links { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+/* The lines, drawn over the essay in its own coordinates. */
+.viz-links { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: visible; pointer-events: none; }
+.viz-link { opacity: 0; transition: opacity 240ms var(--ease); }
+.viz-link.on { opacity: 1; transition: opacity 420ms var(--ease) 160ms; }
 .viz-link path {
   fill: none;
   stroke: var(--accent);
-  stroke-width: 1.5;
+  stroke-width: 2;
   stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 520ms var(--ease);
+  stroke-dasharray: 0.1 6;
 }
-.viz-link circle { fill: var(--accent); opacity: 0; transition: opacity 200ms var(--ease); }
-.viz-link.on path { stroke-dashoffset: 0; }
-.viz-link.on circle { opacity: 1; transition-delay: 420ms; }
+.viz-link.on path { animation: viz-flow 2400ms linear both; }
+.viz-link circle { fill: var(--accent); }
+@keyframes viz-flow {
+  from { stroke-dashoffset: 36.6; }
+  to { stroke-dashoffset: 0; }
+}
 
 /* PrismJS tokens, using only theme colors so they read in both themes. */
 .article-body .token.comment,

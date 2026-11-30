@@ -524,16 +524,22 @@ function mountVisuals(container) {
       item.link.classList.toggle('on', on);
       if (!on) continue;
 
-      // The line leaves the middle of the paragraph's marker and meets the
-      // figure's edge at the same height, or at the nearest corner. The edge
-      // is read from the figure's slot, which does not move as the box comes in.
+      // The line carries on from where the paragraph's underline ends: out to
+      // the middle of the gap, up or down it, and across to the figure's edge,
+      // with rounded turns. It meets the edge at its own height where it can,
+      // or at the nearest corner. The edge is read from the figure's slot,
+      // which does not move as the box comes in.
       const rect = item.card.getBoundingClientRect();
-      const fromX = item.at.right - box.left + 20;
-      const fromY = item.at.top + item.at.height / 2 - box.top;
+      const fromX = item.at.left - box.left + item.tail.x + 8;
+      const fromY = item.at.top - box.top + item.tail.y;
       const toX = item.element.getBoundingClientRect().left - box.left;
       const toY = clamp(fromY, rect.top - box.top + 17, rect.bottom - box.top - 17);
-      const bend = (fromX + toX) / 2;
-      item.link.firstChild.setAttribute('d', `M${fromX} ${fromY}C${bend} ${fromY} ${bend} ${toY} ${toX} ${toY}`);
+      const turn = (box.width + toX) / 2;
+      const way = Math.sign(toY - fromY);
+      const round = Math.min(12, Math.abs(toY - fromY) / 2);
+      item.link.firstChild.setAttribute('d', `M${fromX} ${fromY}H${turn - round}`
+        + `Q${turn} ${fromY} ${turn} ${fromY + way * round}V${toY - way * round}`
+        + `Q${turn} ${toY} ${turn + round} ${toY}H${toX}`);
       item.link.lastChild.setAttribute('cx', toX);
       item.link.lastChild.setAttribute('cy', toY);
     }
@@ -541,12 +547,30 @@ function mountVisuals(container) {
   };
   const redraw = () => { frame ||= requestAnimationFrame(draw); };
 
+  // Where a paragraph's underline ends: the end of its last line of text,
+  // measured from the paragraph's top left corner.
+  const tailOf = (anchor) => {
+    const texts = document.createTreeWalker(anchor, NodeFilter.SHOW_TEXT);
+    let last = null;
+    for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+      if (node.data.trim()) last = node;
+    }
+    const box = anchor.getBoundingClientRect();
+    if (!last) return { x: box.width, y: box.height };
+    const range = document.createRange();
+    range.selectNodeContents(last);
+    const end = [...range.getClientRects()].at(-1) || box;
+    // The underline runs a little under the letters.
+    return { x: end.right - box.left, y: end.bottom - box.top + 2 };
+  };
+
   // Every figure is held in the middle of the screen, whatever its height.
   const arrange = () => {
     if (!beside) return;
     const view = window.innerHeight;
     for (const item of items) {
       item.card.style.top = `${Math.max(16, (view - item.card.offsetHeight) / 2)}px`;
+      item.tail = tailOf(item.anchor);
     }
     redraw();
   };
@@ -570,7 +594,6 @@ function mountVisuals(container) {
         item.link = document.createElementNS(SVG, 'g');
         item.link.setAttribute('class', 'viz-link');
         const line = document.createElementNS(SVG, 'path');
-        line.setAttribute('pathLength', '1');
         const end = document.createElementNS(SVG, 'circle');
         end.setAttribute('r', '3');
         item.link.append(line, end);
