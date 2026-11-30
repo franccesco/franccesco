@@ -151,6 +151,8 @@ In April I started rewriting Scout on Claude Managed Agents, and a lot of the in
 
 It's a weird thing to recommend retiring the thing you built. But what I wanted was for people to get answers they can trust, and now they get that without anyone having to jump when Scout breaks.
 
+Building an agent myself was never the point. The point was bridging the gap between questions, answers, and actions. So the work moved from building my own AI agent to building evals, skills, and connectors for Claude. We meet our users where they are.
+
 ## Conclusion and recommendations
 If you're about to build an agent, here's what I would tell you:
 
