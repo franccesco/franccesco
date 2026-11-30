@@ -145,19 +145,19 @@ const price = {
 const box = (text, kind = '') => `<span class="vz-box ${kind}">${text}</span>`;
 const row = (...boxes) => `<span class="vz-row">${boxes.join('')}</span>`;
 const people = row(box('person', 'who'), box('person', 'who'), box('person', 'who'));
-const specialists = row(box('analyst'), box('support'), box('dev'), box('assistant'));
+const specialists = row(box('data'), box('support'), box('engineering'), box('our app'));
 const stages = [
-  ['One shared container', 'Everyone talks to the same agent on the same machine.',
+  ['One shared container', 'Sep 2025', 'Everyone talks to the same agent on the same machine. I kept adding memory to it, from 4 GB up to 24.',
     `${people}<span class="vz-down">↓</span>${row(box('one agent, one container', 'wide'))}`],
-  ['A computer for each conversation', 'Safer and more capable, and I ran every one of them by hand.',
+  ['A computer for each conversation', 'Feb 2026', 'Safer and more capable, and I ran every one of them by hand.',
     `${people}<span class="vz-down">↓</span>${row(box('sandbox'), box('sandbox'), box('sandbox'))}`],
-  ['A managed platform', 'The loop and the sandbox are run for me.',
-    `${people}<span class="vz-down">↓</span>${row(box('managed platform: loop + sandbox', 'wide rent'))}`],
-  ['A coordinator with specialists', 'Each specialist holds one group of integrations. 97% less to read up front.',
+  ['Claude Managed Agents', 'Apr 2026', 'The loop and the sandbox are run for me, with sessions and caching built in.',
+    `${people}<span class="vz-down">↓</span>${row(box('managed: loop + sandbox', 'wide rent'))}`],
+  ['A coordinator with specialists', 'May 2026', 'Each specialist holds one group of integrations. 97% less to read up front.',
     `${row(box('coordinator', 'wide'))}<span class="vz-down">↓</span>${specialists}`],
-  ['A fast front desk', 'Answers in a couple of seconds and hands over the heavy work. Fast, good, and expensive.',
+  ['A fast front desk', 'Jun 2026', 'Answers in about two seconds and hands over the heavy work. Fast, good, and expensive.',
     `${row(box('front desk · ~2s', 'wide hot'))}<span class="vz-down">↓</span>${specialists}`],
-  ['One agent again', 'A stronger model, with skills it loads only when a task needs them.',
+  ['One agent again', 'Sep 2026', 'A stronger model, with skills it loads only when a task needs them.',
     `${row(box('one agent', 'wide'))}<span class="vz-down">+</span>${row(box('skill', 'skill'), box('skill', 'skill'), box('skill', 'skill'))}`],
 ];
 
@@ -174,12 +174,12 @@ const arch = {
   setup(stage) {
     const buttons = [...stage.querySelectorAll('[data-step]')];
     stage.show = (n) => {
-      const [name, note, diagram] = stages[n];
+      const [name, when, note, diagram] = stages[n];
       buttons.forEach((button, i) => {
         button.classList.toggle('on', i === n);
         button.setAttribute('aria-selected', i === n);
       });
-      stage.querySelector('.vz-stage-name').textContent = `${n + 1}. ${name}`;
+      stage.querySelector('.vz-stage-name').innerHTML = `<span>${n + 1}. ${name}</span><small>${when}</small>`;
       stage.querySelector('.vz-stage-note').textContent = note;
       const frame = stage.querySelector('.vz-diagram');
       frame.innerHTML = diagram;
@@ -238,18 +238,107 @@ const cache = {
   },
 };
 
-const FIGURES = { loop, wait, transport, room, tools, price, arch, cache };
+// The layers of context, and a conversation that keeps growing under them.
+const layers = [
+  ['instructions', 'who it is, how it talks, what it must never do'],
+  ['tools', 'a description of every tool it can use'],
+  ['memory', 'the notes it keeps about each person'],
+  ['the business', 'roles, goals, and where the work happens'],
+];
+
+const context = {
+  title: 'read again on every turn',
+  html: `
+    <div class="vz-layers">
+      ${layers.map(([name, note], n) => `<div class="vz-layer" data-at="${300 + n * 450}"><b>${name}</b><span>${note}</span></div>`).join('')}
+      <div class="vz-layer talk" data-at="2200">
+        <b>the conversation so far</b>
+        <span>turn <span data-clock="30" data-dur="4200" data-wait="2200" data-from="1">01</span></span>
+        <span class="vz-bar"><i></i></span>
+      </div>
+    </div>
+    <button type="button" class="vz-fresh" data-at="6800">open a new chat</button>
+    <div class="vz-stats" data-at="6800"><span class="if-long">By turn 30 the model has read your first message 30 times, and everything above it too.</span><span class="if-fresh">A new chat starts small again. What it learned about you is still there, in its memory.</span></div>`,
+  // The button empties the conversation, as opening a new chat does.
+  run(stage) {
+    stage.classList.remove('fresh');
+    stage.querySelector('.vz-fresh').onclick = () => {
+      stage.classList.add('fresh');
+      stage.querySelector('[data-clock]').textContent = '01';
+    };
+    return () => {};
+  },
+};
+
+// Four conversations on one machine, then on one machine each.
+const chats = ['question', 'question', 'two heavy queries', 'question'];
+const heavy = (n) => (n === 2 ? ' heavy' : '');
+const chips = (at) => `
+  <div class="vz-four">
+    ${chats.map((text, n) => `<span class="vz-chip${heavy(n)}" data-at="${at + n * 350}">${text}</span>`).join('')}
+  </div>`;
+
+const shared = {
+  title: 'one heavy conversation',
+  html: `
+    <div class="vz-host">
+      <div class="vz-meter-name">One container for everyone</div>
+      ${chips(300)}
+      <div class="vz-machine">
+        <small>memory</small>
+        <span class="vz-mem">${chats.map((_, n) => `<i class="${heavy(n)}" data-at="${300 + n * 350}" style="--w:${n === 2 ? 70 : 10}%"></i>`).join('')}</span>
+        <b class="vz-oom" data-at="2300">out of memory</b>
+      </div>
+      <div class="vz-four vz-fates">${chats.map(() => '<span class="bad" data-at="2800">no answer</span>').join('')}</div>
+    </div>
+    <div class="vz-host">
+      <div class="vz-meter-name" data-at="3800">One small computer for each conversation</div>
+      ${chips(4100)}
+      <div class="vz-four">
+        ${chats.map((_, n) => `<span class="vz-machine" data-at="${4300 + n * 350}"><span class="vz-mem"><i class="${heavy(n)}" style="--w:${n === 2 ? 100 : 30}%"></i></span></span>`).join('')}
+      </div>
+      <div class="vz-four vz-fates">${chats.map((_, n) => (n === 2 ? '<span class="bad" data-at="6000">fails alone</span>' : '<span data-at="6000">answered ✓</span>')).join('')}</div>
+    </div>
+    <div class="vz-stats" data-at="6800">A heavy conversation can still run out of memory. Now it only takes itself down.</div>`,
+};
+
+// One answer in the chat, and the passes behind it.
+const trace = {
+  title: 'behind one answer',
+  html: `
+    <div class="vz-cols">
+      <div class="vz-chat">
+        <div class="vz-chat-name">what the person saw</div>
+        <div class="vz-msg me" data-at="0">How many active customers did we have last month?</div>
+        <div class="vz-msg bot" data-at="5200">Here’s the number for August, and how I counted it.</div>
+      </div>
+      <div class="vz-chat">
+        <div class="vz-chat-name">what the session shows</div>
+        <div class="vz-log">
+          <div class="miss" data-at="900"><span>pass 1</span><span>search the CRM<em>wrong tool</em></span></div>
+          <div class="miss" data-at="2000"><span>pass 2</span><span>raw SQL on the warehouse<em>cancelled at 30 seconds</em></span></div>
+          <div data-at="3100"><span>pass 3</span><span>ask the semantic layer<em>one row comes back</em></span></div>
+          <div data-at="4200"><span>pass 4</span><span>write the answer</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="vz-stats" data-at="6000">A correct answer, and no error anywhere. Half of the passes were stumbles, and all four were billed.</div>`,
+};
+
+const FIGURES = { loop, wait, transport, context, shared, room, tools, trace, price, arch, cache };
 
 // ---- Playing a figure ----------------------------------------------------
 
-// Counts a clock from 0 to its `data-clock` value over `data-dur` milliseconds.
+// Counts a clock up to its `data-clock` value over `data-dur` milliseconds.
+// `data-wait` delays the start, and `data-from` is the value it starts at.
 function runClock(element) {
   const end = Number(element.dataset.clock);
   const duration = Number(element.dataset.dur);
-  const start = performance.now();
+  const from = Number(element.dataset.from || 0);
+  const start = performance.now() + Number(element.dataset.wait || 0);
   let frame = 0;
   const tick = (now) => {
-    const value = Math.min(end, Math.floor(((now - start) / duration) * end));
+    const value = Math.max(from, Math.min(end, Math.floor(((now - start) / duration) * end)));
     element.textContent = String(value).padStart(2, '0');
     if (value < end) frame = requestAnimationFrame(tick);
   };
