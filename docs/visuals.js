@@ -521,25 +521,27 @@ function mountVisuals(container) {
       const on = item === current;
       item.element.classList.toggle('viz-on', on);
       item.anchor.classList.toggle('viz-anchor-on', on);
-      item.link.classList.toggle('on', on);
+      // The line holds on to the figure for as long as the end of its
+      // paragraph is on the screen, and lets go once that has scrolled away.
+      const end = item.at.top + item.tail.y;
+      item.link.classList.toggle('on', on && end > 0 && end < view);
       if (!on) continue;
 
-      // The line carries on from where the paragraph's underline ends: out to
-      // the middle of the gap, up or down it, and across to the figure's edge,
-      // with rounded turns. It meets the edge at its own height where it can,
-      // or at the nearest corner. The edge is read from the figure's slot,
-      // which does not move as the box comes in.
+      // The line carries on from where the paragraph's underline ends: along
+      // to the edge of the column, then across the gap to the figure in one
+      // curve that leaves and arrives level, steeper the further apart the two
+      // are. It meets the figure's edge at its own height where it can, or at
+      // the nearest corner. The edge is read from the figure's slot, which
+      // does not move as the box comes in.
       const rect = item.card.getBoundingClientRect();
       const fromX = item.at.left - box.left + item.tail.x + 8;
       const fromY = item.at.top - box.top + item.tail.y;
       const toX = item.element.getBoundingClientRect().left - box.left;
       const toY = clamp(fromY, rect.top - box.top + 17, rect.bottom - box.top - 17);
-      const turn = (box.width + toX) / 2;
-      const way = Math.sign(toY - fromY);
-      const round = Math.min(12, Math.abs(toY - fromY) / 2);
-      item.link.firstChild.setAttribute('d', `M${fromX} ${fromY}H${turn - round}`
-        + `Q${turn} ${fromY} ${turn} ${fromY + way * round}V${toY - way * round}`
-        + `Q${turn} ${toY} ${turn + round} ${toY}H${toX}`);
+      const bendX = Math.max(fromX, box.width + 2);
+      const pull = (toX - bendX) * (0.55 + 0.35 * Math.min(1, Math.abs(toY - fromY) / 220));
+      item.link.firstChild.setAttribute('d', `M${fromX} ${fromY}H${bendX}`
+        + `C${bendX + pull} ${fromY} ${toX - pull} ${toY} ${toX} ${toY}`);
       item.link.lastChild.setAttribute('cx', toX);
       item.link.lastChild.setAttribute('cy', toY);
     }
