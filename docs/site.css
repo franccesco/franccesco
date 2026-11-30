@@ -865,33 +865,25 @@ main { flex: 1; }
   transition: opacity 420ms var(--ease) 80ms, transform 520ms var(--ease) 80ms, visibility 0s;
 }
 
-/* The paragraph a figure belongs to is underlined while its figure is on
-   stage, and a dotted line carries on from the end of the underline to the
-   figure. For a moment the dots run toward the figure. */
-.railed .viz-anchor {
-  text-decoration: underline dotted transparent;
-  text-decoration-thickness: 1.5px;
-  text-decoration-skip-ink: none;
-  text-underline-offset: 6px;
-  transition: text-decoration-color 420ms var(--ease);
-}
-.railed .viz-anchor-on { text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-
-/* The lines, drawn over the essay in its own coordinates. */
+/* While a figure is on stage the paragraph it belongs to is underlined, and
+   the last underline goes on to the figure and ends in an arrowhead. It is
+   one dashed, uneven line, as if drawn with a pen (visuals.js), over the
+   essay in the essay's own coordinates. */
 .viz-links { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: visible; pointer-events: none; }
 .viz-link { opacity: 0; transition: opacity 240ms var(--ease); }
-.viz-link.on { opacity: 1; transition: opacity 420ms var(--ease) 160ms; }
-.viz-link path {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-dasharray: 0.1 6;
-}
-.viz-link.on path { animation: viz-flow 2400ms linear both; }
-.viz-link circle { fill: var(--accent); }
-@keyframes viz-flow {
-  from { stroke-dashoffset: 36.6; }
+.viz-link.on { opacity: 1; transition: none; }
+.viz-link path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.viz-stroke, .viz-arrow { stroke: var(--accent); stroke-width: 1.75; }
+.viz-stroke { stroke-dasharray: 9 7 6 6 10 7 7 8; opacity: 0.85; }
+/* The mask: a solid copy of the line that is drawn from start to end, every
+   underline at once, so the dashed line appears as the pen passes. --pen is
+   the length of its longest stroke. */
+.viz-pen { stroke: #fff; stroke-width: 12; stroke-dasharray: calc(var(--pen) * 1px); }
+.viz-link.on .viz-pen { animation: viz-draw 1100ms cubic-bezier(0.45, 0, 0.3, 1) 120ms both; }
+.viz-arrow { opacity: 0; }
+.viz-link.on .viz-arrow { opacity: 1; transition: opacity 200ms var(--ease) 1150ms; }
+@keyframes viz-draw {
+  from { stroke-dashoffset: calc(var(--pen) * 1px); }
   to { stroke-dashoffset: 0; }
 }
 
