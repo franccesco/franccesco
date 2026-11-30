@@ -94,8 +94,11 @@ function App({ articles }) {
     document.title = title ? `${title} — ${ME.name}` : TITLE;
   }, [loc.route, slug]);
 
+  // An essay with figures makes room beside the column for them (site.css).
+  const figures = loc.route !== 'writing' && articles.find((a) => a.slug === slug)?.figures;
+
   return (
-    <div class="wrap">
+    <div class={`wrap${figures ? ' wrap-beside' : ''}`}>
       <Masthead full={home} route={loc.route} theme={theme} setTheme={setTheme}/>
       <main>
         {loc.route === 'writing' ? <Writing articles={articles} topic={loc.topic}/>
