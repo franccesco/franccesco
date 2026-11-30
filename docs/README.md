@@ -17,15 +17,14 @@ The site URL will be:
 
 ## Editing
 
-- Identity (name, email, handles): `Components.jsx`, top of file — the `ME` object.
-- Essays index: `articles/index.json`. Each entry has a `topic` (one of `TOPICS` in `Components.jsx`) and an `icon` (a name from `icons.js`). `minutes` is filled in by `scripts/reading-time.mjs` during builds. The homepage's writing pane lists all of them, a page at a time, newest first.
+- Identity (name, email, handles): `Components.jsx`, top of file — the `ME` object. Job history is the `JOBS` list under it, and the profile links are `SOCIALS`.
+- Essays index: `articles/index.json`, newest first. Each entry has a `topic` (one of `TOPICS` in `Components.jsx`). `minutes` is filled in by `scripts/reading-time.mjs` during builds. The first entry is the homepage.
 - Article images and videos: `assets/images/`, referenced from the markdown as `/assets/images/…`. `scripts/media-sizes.mjs` records each file's pixel size in `articles/media.json` during builds, and the article renderer puts those sizes on the `<img>` and `<video>` tags so the text below never jumps when they load. Write videos with a closing tag (`<video src="…" autoplay loop controls muted playsinline></video>`); a self-closing `<video/>` swallows the rest of the article.
-- Figures inside an essay: `visuals.js`. An essay places one with `<figure data-viz="name"><figcaption>…</figcaption></figure>` on a line of its own, where `name` is a key of `FIGURES` in that file. The figure is drawn as a pane, plays once when the reader scrolls to it, and has a replay button. To add one, write its HTML in `visuals.js` (an element with `data-at="1200"` appears 1.2 seconds in) and its styles under "Essay figures" in `site.css`. Figures use only the theme's colors, and show their finished state at once for visitors who ask for reduced motion.
-- Pixel icons: `icons.js` — 12×12 bitmaps written as ASCII art.
-- Homepage: `Landing.jsx` — five panes (portrait, about, work, writing, contact). Work history is the `Job` entries; the contact pane lists `SOCIALS` from `Components.jsx`. The writing pane (`WritingPane`) holds the filtering and paging of the list.
+- Figures inside an essay: `visuals.js`. An essay places one with `<figure data-viz="name"><figcaption>…</figcaption></figure>` on a line of its own, where `name` is a key of `FIGURES` in that file. The figure is drawn as a framed box with a title, plays once when the reader scrolls to it, and has a replay button. To add one, write its HTML in `visuals.js` (an element with `data-at="1200"` appears 1.2 seconds in) and its styles under "Essay figures" in `site.css`. Figures use only the theme's colors, and show their finished state at once for visitors who ask for reduced motion.
+- Masthead (photo, name, contact links, job history), the rows of the article lists, and the footer: `Components.jsx`.
+- An article page, and the homepage, which is the newest article: `Article.jsx`. The list of all writing: `Writing.jsx`.
 - Loading essays: `content.js` fetches an essay's markdown and the parser, and keeps both for the rest of the visit.
-- Homepage portrait: `assets/portrait-{320,400,640,800}.webp`, listed in the `srcset` in `Landing.jsx`. Each is the centered 4:5 crop of `assets/portrait.jpeg` resized to that width.
-- Terminal commands and the help text: `Terminal.jsx`. Keyboard shortcuts: the `actions` table in `main.jsx`.
+- Masthead photo: `assets/avatar-{96,192}.webp`, a square crop of `assets/portrait.jpeg` around the face.
 - Visual tokens (colors, type, spacing) and all component styles: `site.css`.
 - Font files: copied from pinned Fontsource packages by `scripts/copy-fonts.mjs` during builds.
 
@@ -54,19 +53,17 @@ The production measurement profile and deployed results are recorded in [`../PER
 
 ## Notes
 
-- Three themes: dark (default, the former "midnight"), light, and cream (the former "paper"). Switch with the swatches in the terminal line, the `t` key, or the `theme` command. The choice is persisted in `localStorage` under `fo:theme` and applied by an inline script in `index.html` before first paint.
-- The header is a tab bar across the full width, with key hints at its right end on wide screens.
-- The homepage panes fill the space between the tab bar and the terminal line on a desktop (down to about 1280 × 740; shorter windows scroll). At 1180px wide and below they stack into one column.
-- The portrait pane shows the photo edge to edge, cropped to the pane's shape, in all three themes.
-- The terminal line is fixed to the bottom of every page. On the homepage it leaves out the profile links, which the contact pane shows. On devices with a mouse or trackpad it is focused on load and after every navigation, until `esc` leaves it (single-key shortcuts only work while it is unfocused); `/` focuses it again, and `?` (or the `help` command) lists the keys and commands.
-- There are three views: the homepage, an essay, and the contact page. The list of writing lives in the homepage's writing pane; there is no separate writing page.
-- Routing is hash-based (`#/`, `#/?topic=python&q=flask&page=2`, `#/writing/<slug>`, `#/contact`) so deep links survive on Pages. Old `#/writing` and `#/writing?topic=…` links open the homepage with the same filter.
-- The writing pane is turned a page at a time: the bar under the list, the `[` and `]` keys, the `next`, `prev` and `page <n>` commands, or the left and right arrows while the prompt is empty. `j` and `k` carry on into the next page at either end of the list. `ls <topic>` and `grep <text>` filter the list, and the pane's title bar shows the filter with a link to clear it.
-- While the panes are tiled (wider than 1180px) the writing pane has a fixed height, and each page holds as many entries as fit in it, measured in the browser, so the number of pages depends on the window. When the panes are stacked a page is the featured entry and four more, or eight plain entries.
-- Turning a page replaces the address instead of adding to the history, so the back button leaves the list in one step. The back link in an essay and `cd ..` return to the list with the filter and page it was left on, and the browser's back and forward buttons restore the scroll position.
-- An essay starts loading when its entry is pointed at or selected, or when the text in the prompt narrows to it, and is kept once loaded, so it usually opens with no wait.
+- The site is built around the writing. Every page is one centered column, and nothing is fixed to the screen.
+- There are three views: the homepage, an essay, and the list of writing.
+- The homepage is the newest essay in full, under a masthead with the photo, name, role, contact links and job history. The masthead is part of the page, so it scrolls away and leaves only the essay. Where the browser supports scroll-driven animations it also fades as it leaves. On a phone the masthead is cut down to fit above the essay: the networks are named instead of spelled out, and each job is a role, a company and its years.
+- Every other page has a one-line masthead: the photo and name, which link home, a link to the list of writing, and the theme switch.
+- An essay ends with the next four essays, older first, and a link to the list of writing. The list shows everything by year, and the row of topics above it narrows it.
+- Two themes: dark and light. With no saved choice the site follows the device (`prefers-color-scheme`). The switch in the masthead saves the choice in `localStorage` under `fo:theme`, and an inline script in `index.html` applies it before first paint. Choices saved by older versions ("cream", "paper", "midnight") map to light or dark.
+- Routing is hash-based (`#/`, `#/writing`, `#/writing?topic=python`, `#/writing/<slug>`) so deep links survive on Pages. Addresses from older versions still work: `#/?topic=…` opens the list for that topic, and `#/contact` opens the homepage.
+- The browser's back and forward buttons restore the scroll position.
+- An essay starts loading when its row in a list is pointed at or focused, and is kept once loaded, so it usually opens with no wait.
 - `.nojekyll` keeps Pages from running Jekyll over the files.
-- Article parsing, sanitizing, and syntax highlighting are split into a lazy chunk and load only when an essay is opened or about to be.
-- The inline script in `index.html` starts the downloads the first screen needs before the app script has loaded: `articles/index.json` on every page, the portrait on the homepage, and an article's markdown and the renderer chunk on an article page. The app draws once `index.json` has arrived, so no page is laid out without its entries first. Nothing fades in on load: Chrome does not count content painted at zero opacity toward first paint or LCP.
+- Article parsing, sanitizing, and syntax highlighting are split into a lazy chunk.
+- `index.html` starts the downloads the first screen needs before the app script has loaded: the two fonts of the first screen, `articles/index.json`, the renderer chunk, and the essay's markdown (on the homepage, the newest one, as soon as the index names it). The app draws once `index.json` has arrived, so no page is laid out without its entries first. While an essay loads its space is a screen tall, so nothing under it jumps when the text arrives.
 - In an article, every image after the first loads when the reader gets near it, and videos are fetched and played only while they are on screen. Visitors who ask for reduced motion start the videos themselves.
-- On touch screens every control is at least 44px tall (small text links get an invisible tap area around them), key hints such as `[C]` are hidden, and the browser toolbar takes the color of the tab bar through `<meta name="theme-color">`.
+- On touch screens every control is at least 44px tall (small text links get an invisible tap area around them), and the browser toolbar takes the color of the page through `<meta name="theme-color">`.

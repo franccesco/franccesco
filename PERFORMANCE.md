@@ -2,6 +2,8 @@
 
 This benchmark tracks the production homepage at `https://thatai.dev/`. Measurements are taken only after the corresponding `main` commit has finished deploying through GitHub Pages.
 
+The figures below were taken on the earlier homepage, a set of tiled panes with a large portrait. The homepage is now the newest essay under a small masthead, and has not been measured in production yet.
+
 ## Production results
 
 | State | Deployed commit | Cold LCP samples | Median LCP | CLS | Homepage requests | App JavaScript (gzip) | Third-party transfer |
@@ -61,7 +63,7 @@ npm run check
 `npm run check` rebuilds the GitHub Pages artifact and enforces these budgets:
 
 - `docs/build/app.js`: at most 25 KiB gzip.
-- `docs/assets/portrait-400.webp`: at most 25 KiB.
+- `docs/assets/avatar-192.webp`, the masthead photo: at most 10 KiB.
 
 CI also fails when the committed `docs/build/` artifact differs from a clean build. Dependabot proposes grouped dependency updates.
 

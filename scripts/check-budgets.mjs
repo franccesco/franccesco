@@ -9,10 +9,10 @@ const budgets = [
     label: 'homepage JavaScript (gzip)',
   },
   {
-    path: 'docs/assets/portrait-400.webp',
-    limit: 25 * 1024,
+    path: 'docs/assets/avatar-192.webp',
+    limit: 10 * 1024,
     measure: (contents) => contents.byteLength,
-    label: 'portrait at 400px wide',
+    label: 'masthead photo at 192px wide',
   },
 ];
 

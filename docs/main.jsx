@@ -1,13 +1,12 @@
 import { render } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { Article } from './Article.jsx';
-import { articleHref, Header, listHref, THEMES } from './Components.jsx';
-import { Contact } from './Contact.jsx';
-import { Landing } from './Landing.jsx';
-import { Terminal } from './Terminal.jsx';
+import { Footer, Masthead, ME, THEMES } from './Components.jsx';
+import { Writing } from './Writing.jsx';
 
 // index.html sets <html data-theme> from this key before first paint.
 const THEME_STORAGE_KEY = 'fo:theme';
+const TITLE = document.title;
 
 function useTheme() {
   const [theme, setThemeState] = useState(() => {
@@ -25,30 +24,26 @@ function useTheme() {
     }
   }, []);
 
-  // The browser's own toolbar on a phone takes the color of the tab bar.
+  // The browser's own toolbar on a phone takes the color of the page.
   useEffect(() => {
-    const color = getComputedStyle(document.documentElement).getPropertyValue('--bg-sunk').trim();
+    const color = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
     if (color) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
   }, [theme]);
 
   return [theme, setTheme];
 }
 
-// #/  ·  #/?topic=python&q=flask&page=2  ·  #/writing/<slug>  ·  #/contact
-// The homepage holds the list of writing; its filter and page live in the query.
-// "#/writing" was a page of its own once, and still opens the list.
+// #/  ·  #/writing  ·  #/writing?topic=python  ·  #/writing/<slug>
+// The homepage is the newest article. Addresses from older versions of the
+// site still open something sensible: "#/?topic=python" is the list for that
+// topic, and "#/contact" is the homepage, which has the contact links.
 function parseHash() {
   const [path, query = ''] = (window.location.hash || '').replace(/^#\/?/, '').split('?');
   const parts = path.split('/').filter(Boolean);
+  const topic = new URLSearchParams(query).get('topic') || '';
   if (parts[0] === 'writing' && parts[1]) return { route: 'article', slug: parts[1] };
-  if (parts[0] === 'contact') return { route: 'contact' };
-  const params = new URLSearchParams(query);
-  return {
-    route: 'home',
-    topic: params.get('topic') || '',
-    q: params.get('q') || '',
-    page: Math.max(1, parseInt(params.get('page'), 10) || 1),
-  };
+  if (parts[0] === 'writing' || topic) return { route: 'writing', topic };
+  return { route: 'home' };
 }
 
 // Scroll positions by address, restored when the visitor comes back with the
@@ -58,18 +53,6 @@ const scrolls = new Map();
 let started = false;
 window.history.scrollRestoration = 'manual';
 
-// With `replace` the new address takes the place of the current history entry.
-function go(hash, replace = false) {
-  if (hash === window.location.hash) return;
-  started = true;
-  if (replace) {
-    window.history.replaceState(null, '', hash);
-    window.dispatchEvent(new Event('hashchange'));
-  } else {
-    window.location.hash = hash;
-  }
-}
-
 document.addEventListener('click', (event) => {
   // A click with a modifier key opens a new tab and leaves this one alone.
   if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -77,35 +60,11 @@ document.addEventListener('click', (event) => {
   if (link && link.hash !== window.location.hash) started = true;
 }, true);
 
-const scrollBehavior = () =>
-  (typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
-
-// j / k: move focus through the entries on the page, or scroll when there are none.
-// Past either end of the list, `turn` gets the chance to bring up the next page.
-function moveEntry(direction, turn) {
-  const entries = [...document.querySelectorAll('.entries:not(.ghost) [data-entry]')];
-  if (entries.length === 0) {
-    window.scrollBy({ top: direction * window.innerHeight * 0.5, behavior: scrollBehavior() });
-    return;
-  }
-  const at = entries.indexOf(document.activeElement);
-  const next = at < 0 ? (direction > 0 ? 0 : entries.length - 1) : at + direction;
-  if (entries[next]) entries[next].focus();
-  else turn(direction, direction > 0 ? 'first' : 'last');
-}
-
 function App({ articles }) {
   const [theme, setTheme] = useTheme();
   const [loc, setLoc] = useState(parseHash);
-  const terminal = useRef(null);
-  const pager = useRef(null);
   const address = useRef(window.location.hash);
   const restore = useRef(0);
-
-  // The homepage as it was last seen, for the way back out of an article.
-  const list = useRef('#/');
-  if (loc.route === 'home') list.current = listHref(loc);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -120,71 +79,37 @@ function App({ articles }) {
   }, []);
 
   // A new page starts at the top, or where it was left when it is revisited
-  // through history. Turning a page of the list is not a new page.
+  // through history. Changing the topic of the list is not a new page.
   useEffect(() => {
     window.scrollTo({ top: restore.current, behavior: 'instant' });
   }, [loc.route, loc.slug]);
 
-  // Move to the next thing in reading order: +1 is older, -1 is newer. That is
-  // the adjacent article while reading one, and the adjacent page of the list
-  // on the homepage. Returns whether there was anywhere to go.
-  const step = (offset, focus) => {
-    if (loc.route === 'home') return pager.current.turnTo(pager.current.page + offset, focus);
-    if (loc.route !== 'article') return false;
-    const target = articles[articles.findIndex((a) => a.slug === loc.slug) + offset];
-    if (target) go(articleHref(target.slug));
-    return Boolean(target);
-  };
-
-  // The handler is re-pointed every render so it always sees current state.
-  const keys = useRef(null);
-  keys.current = (event) => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.target.closest?.('input, textarea, select, [contenteditable]')) return;
-    const actions = {
-      h: () => go('#/'),
-      c: () => go('#/contact'),
-      t: () => setTheme(THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length]),
-      j: () => moveEntry(1, step),
-      k: () => moveEntry(-1, step),
-      '[': () => step(-1),
-      ']': () => step(1),
-      g: () => window.scrollTo({ top: 0, behavior: scrollBehavior() }),
-      G: () => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: scrollBehavior() }),
-      '/': () => terminal.current.focus(),
-      '?': () => terminal.current.run('help'),
-    };
-    const action = actions[event.key];
-    if (!action) return;
-    event.preventDefault();
-    action();
-  };
+  const home = loc.route === 'home';
+  const slug = home ? articles[0]?.slug : loc.slug;
 
   useEffect(() => {
-    const onKeyDown = (event) => keys.current(event);
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
+    const title = loc.route === 'writing' ? 'Writing'
+      : loc.route === 'article' ? articles.find((a) => a.slug === slug)?.title
+        : '';
+    document.title = title ? `${title} — ${ME.name}` : TITLE;
+  }, [loc.route, slug]);
 
   return (
-    <>
-      <Header route={loc.route}/>
-      {/* The homepage panes run edge to edge; every other page sits in the centered column. */}
-      <main class={loc.route === 'home' ? 'home' : 'shell'}>
-        {loc.route === 'article' ? <Article key={loc.slug} slug={loc.slug} articles={articles} back={list.current}/>
-          : loc.route === 'contact' ? <Contact/>
-            : <Landing articles={articles} loc={loc} go={go} pager={pager}/>}
+    <div class="wrap">
+      <Masthead full={home} route={loc.route} theme={theme} setTheme={setTheme}/>
+      <main>
+        {loc.route === 'writing' ? <Writing articles={articles} topic={loc.topic}/>
+          : slug ? <Article key={slug} slug={slug} articles={articles} latest={home}/>
+            : <p class="status">Nothing published yet.</p>}
       </main>
-      <Terminal loc={loc} articles={articles} theme={theme} setTheme={setTheme}
-                go={go} step={step} pager={pager} back={list.current} api={terminal}/>
-    </>
+      <Footer/>
+    </div>
   );
 }
 
 // The list of articles is on every page, so the app is drawn once it has
 // arrived: nothing is laid out without its entries and then moved when they
-// come in. index.html starts this download alongside the script.
-fetch('articles/index.json')
-  .then((response) => (response.ok ? response.json() : []))
+// come in. index.html starts this download, and keeps it in `siteIndex`.
+(window.siteIndex || fetch('articles/index.json').then((response) => (response.ok ? response.json() : [])))
   .catch(() => [])
   .then((articles) => render(<App articles={articles}/>, document.getElementById('root')));
