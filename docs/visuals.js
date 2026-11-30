@@ -2,7 +2,9 @@
 //
 // An essay places one with `<figure data-viz="name"><figcaption>…</figcaption></figure>`.
 // Each figure is drawn as a framed box with a title, and plays once when the
-// reader scrolls to it. The replay button in its title row plays it again.
+// reader gets to it. The replay button in its title row plays it again. On a
+// phone the box sits in the column; on a wide screen it sits beside the column,
+// tied to its paragraph (see "Placing the figures").
 //
 // How a figure is animated: an element with `data-at="1200"` gets the class
 // `on` 1.2 seconds after the figure starts. `data-n` on such an element names
@@ -373,18 +375,58 @@ function play(figure, stage, animate) {
   return () => stops.forEach((stop) => stop());
 }
 
-// Draws every figure in the essay and plays each one when it is scrolled to.
+// ---- Placing the figures --------------------------------------------------
+
+// From this width the figures leave the column and sit in the margin to its
+// right; site.css ("Figures beside the text") makes the room for them.
+const BESIDE = '(min-width: 1180px)';
+
+// How many blocks of text after a figure still talk about it. The figure
+// stays on screen while they are read.
+const FOLLOWING = 2;
+
+// The end of a line on its figure is on a spring: how hard it pulls toward
+// its place, and how much it is slowed, so that it settles without swinging.
+const SPRING = 300;
+const DAMPING = 27;
+
+// How far, in pixels, a line may lean toward its figure while it is still
+// in the column. More would run it into the text above or below.
+const LEAN = 11;
+
+// Numbers the masks of the lines, whose ids have to be different on a page.
+let masks = 0;
+
+const SVG = 'http://www.w3.org/2000/svg';
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+
+// Draws every figure in the essay and plays each one when it is reached.
 // Returns a function that stops them all.
+//
+// In the column, a figure is a box between two paragraphs and plays when it
+// is scrolled to. Beside the column, the margin works as a stage that shows
+// one figure at a time. Each figure is tied to the paragraph before it (its
+// "anchor"): when the reader gets to that paragraph the figure comes in and
+// plays, a line runs from the paragraph to the figure, and the figure stays
+// while the paragraphs about it are read.
 function mountVisuals(container) {
   const cleanups = [];
-  const starters = new Map();
+  const items = [];
 
   for (const element of container.querySelectorAll('figure[data-viz]')) {
     const figure = FIGURES[element.dataset.viz];
     if (!figure) continue;
 
-    element.querySelectorAll(':scope > .viz-head, :scope > .viz-stage').forEach((old) => old.remove());
+    // Drawn before: keep the caption and start over.
+    const drawn = element.querySelector(':scope > .viz-card');
+    if (drawn) {
+      element.append(...drawn.querySelectorAll(':scope > figcaption'));
+      drawn.remove();
+    }
+
     element.classList.add('viz');
+    const card = document.createElement('div');
+    card.className = 'viz-card';
     const head = document.createElement('div');
     head.className = 'viz-head';
     head.innerHTML = `<span class="viz-name">${figure.title}</span><button type="button" class="viz-replay">replay</button>`;
@@ -394,7 +436,8 @@ function mountVisuals(container) {
     stage.querySelectorAll('.vz-cmd').forEach((command) => {
       command.style.setProperty('--n', command.textContent.length);
     });
-    element.prepend(head, stage);
+    card.append(head, stage, ...element.querySelectorAll(':scope > figcaption'));
+    element.append(card);
     figure.setup?.(stage);
 
     let stop = () => {};
@@ -403,30 +446,239 @@ function mountVisuals(container) {
       stop = play(figure, stage, animate && !still());
     };
     head.querySelector('.viz-replay').onclick = () => start(true);
-    starters.set(element, start);
+    items.push({ element, card, start, fresh: true });
     cleanups.push(() => stop());
   }
 
-  if (typeof IntersectionObserver !== 'function') {
-    starters.forEach((start) => start(false));
-    return () => cleanups.forEach((cleanup) => cleanup());
+  const stopAll = () => cleanups.forEach((cleanup) => cleanup());
+  if (items.length === 0) return stopAll;
+  if (typeof IntersectionObserver !== 'function' || typeof ResizeObserver !== 'function') {
+    items.forEach((item) => item.start(false));
+    return stopAll;
   }
 
-  // A figure plays the first time its middle comes into the middle of the
-  // screen, and its title is lit for as long as it stays there.
+  // A figure plays the first time it is reached.
+  const reach = (item) => {
+    if (!item.fresh) return;
+    item.fresh = false;
+    item.start(true);
+  };
+
+  let beside = false;
+
+  // In the column: a figure is reached when its middle comes into the middle
+  // of the screen, and its title is lit for as long as it stays there.
+  const byElement = new Map(items.map((item) => [item.element, item]));
   const observer = new IntersectionObserver((entries) => {
+    if (beside) return;
     for (const { target, isIntersecting } of entries) {
       target.classList.toggle('viz-on', isIntersecting);
-      if (isIntersecting && starters.has(target)) {
-        starters.get(target)(true);
-        starters.delete(target);
-      }
+      if (isIntersecting) reach(byElement.get(target));
     }
   }, { rootMargin: '-25% 0px -25% 0px' });
-  starters.forEach((_, element) => observer.observe(element));
+  items.forEach((item) => observer.observe(item.element));
   cleanups.push(() => observer.disconnect());
 
-  return () => cleanups.forEach((cleanup) => cleanup());
+  // ---- Beside the column ----
+
+  const isFigure = (node) => node.matches('figure[data-viz], .viz-links');
+
+  // The paragraph a figure belongs to: the block before it, or the one after
+  // when it opens the essay.
+  const anchorOf = (element) => {
+    let node = element.previousElementSibling;
+    while (node && isFigure(node)) node = node.previousElementSibling;
+    if (node) return node;
+    node = element.nextElementSibling;
+    while (node && isFigure(node)) node = node.nextElementSibling;
+    return node;
+  };
+
+  // The last block of text about a figure: a few blocks after it, or fewer
+  // when a heading or the next figure comes first.
+  const lastAbout = (element) => {
+    let last = null;
+    let count = 0;
+    for (let node = element.nextElementSibling; node && count < FOLLOWING; node = node.nextElementSibling) {
+      if (/^H\d$/.test(node.tagName) || node.matches('figure[data-viz]')) break;
+      if (isFigure(node)) continue;
+      last = node;
+      count += 1;
+    }
+    return last;
+  };
+
+  let links = null;
+  let frame = 0;
+  let drawn = 0;
+
+  // Redraws what depends on the scroll position: which figure is on stage,
+  // and the line from its paragraph. The figure itself is held in the middle
+  // of the screen by CSS (position: sticky), so nothing here moves it.
+  const draw = (now) => {
+    frame = 0;
+    if (!beside) return;
+    // Time since the last frame, for the spring below.
+    const step = Math.min(0.032, Math.max(0.001, (now - drawn) / 1000)) || 0.016;
+    drawn = now;
+    const view = window.innerHeight;
+    const box = container.getBoundingClientRect();
+
+    // On stage: the last figure whose paragraph has come up past the lower
+    // part of the screen, until the text about it has gone up past the top part.
+    let current = null;
+    for (const item of items) {
+      item.at = item.anchor.getBoundingClientRect();
+      if (item.at.top < view * 0.62) current = item;
+    }
+    if (current && current.last.getBoundingClientRect().bottom < view * 0.2) current = null;
+
+    for (const item of items) {
+      const on = item === current;
+      item.element.classList.toggle('viz-on', on);
+      item.anchor.classList.toggle('viz-anchor-on', on);
+      // The line holds on to the figure for as long as the end of its
+      // paragraph is on the screen, and lets go once that has scrolled away.
+      const end = item.at.top + item.tail.y;
+      const linked = on && end > 0 && end < view;
+      const fresh = linked && !item.link.classList.contains('on');
+      item.link.classList.toggle('on', linked);
+      if (!on) continue;
+
+      // The line carries on from where the paragraph's underline ends and
+      // meets the figure's edge at its own height where it can, or at the
+      // nearest corner. That end is on a spring: as the page scrolls it
+      // trails a little behind and then settles, so the line bends like a
+      // thread, not a rod. The edge is read from the figure's slot, which
+      // does not move as the box comes in.
+      const rect = item.card.getBoundingClientRect();
+      const target = clamp(end, rect.top + 17, rect.bottom - 17);
+      if (fresh || still()) {
+        item.end = target;
+        item.speed = 0;
+      } else {
+        item.speed += (SPRING * (target - item.end) - DAMPING * item.speed) * step;
+        item.end += item.speed * step;
+        if (Math.abs(target - item.end) < 0.3 && Math.abs(item.speed) < 3) item.end = target;
+        else redraw();
+      }
+
+      // Its path: along under the rest of the last line, leaning toward the
+      // figure, then across the gap between the column and the figure in one
+      // curve that arrives level.
+      const fromX = item.at.left - box.left + item.tail.x + 8;
+      const fromY = end - box.top;
+      const toX = item.element.getBoundingClientRect().left - box.left;
+      const toY = item.end - box.top;
+      const run = Math.max(0, box.width + 2 - fromX);
+      const bendX = fromX + run;
+      const lean = clamp((toY - fromY) * 0.2, -LEAN, LEAN) * Math.min(1, run / 140);
+      const bendY = fromY + lean;
+      const pull = (toX - bendX) * (0.5 + 0.3 * Math.min(1, Math.abs(toY - bendY) / 220));
+      // The curve leaves the bend the way the first part came into it.
+      const slope = run ? (lean * 0.5) / (run * 0.3) : 0;
+      const d = (run ? `M${fromX} ${fromY}C${fromX + run * 0.45} ${fromY} ${bendX - run * 0.3} ${bendY - lean * 0.5} ${bendX} ${bendY}` : `M${fromX} ${fromY}`)
+        + `C${bendX + pull} ${bendY + pull * slope} ${toX - pull} ${toY} ${toX} ${toY}`;
+      item.line.setAttribute('d', d);
+      item.pen.setAttribute('d', d);
+      // The line is seen through a mask that is drawn from the paragraph to
+      // the figure (site.css). The mask needs to know where the line is, and
+      // a length no shorter than the line's.
+      const top = Math.min(fromY, toY) - 24;
+      for (const [name, value] of [['x', fromX - 12], ['y', top], ['width', toX - fromX + 24], ['height', Math.max(fromY, toY) + 24 - top]]) {
+        item.cover.setAttribute(name, value);
+      }
+      item.link.style.setProperty('--pen', Math.ceil(toX - fromX + Math.abs(toY - fromY) + 24));
+      item.dot.setAttribute('cx', toX);
+      item.dot.setAttribute('cy', toY);
+    }
+    if (current) reach(current);
+  };
+  const redraw = () => { frame ||= requestAnimationFrame(draw); };
+
+  // Where a paragraph's underline ends: the end of its last line of text,
+  // measured from the paragraph's top left corner.
+  const tailOf = (anchor) => {
+    const texts = document.createTreeWalker(anchor, NodeFilter.SHOW_TEXT);
+    let last = null;
+    for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+      if (node.data.trim()) last = node;
+    }
+    const box = anchor.getBoundingClientRect();
+    if (!last) return { x: box.width, y: box.height };
+    const range = document.createRange();
+    range.selectNodeContents(last);
+    const end = [...range.getClientRects()].at(-1) || box;
+    // The underline runs a little under the letters.
+    return { x: end.right - box.left, y: end.bottom - box.top + 2 };
+  };
+
+  // Every figure is held in the middle of the screen, whatever its height.
+  const arrange = () => {
+    if (!beside) return;
+    const view = window.innerHeight;
+    for (const item of items) {
+      item.card.style.top = `${Math.max(16, (view - item.card.offsetHeight) / 2)}px`;
+      item.tail = tailOf(item.anchor);
+    }
+    redraw();
+  };
+
+  const sizes = new ResizeObserver(arrange);
+
+  const setBeside = (next) => {
+    if (next === beside) return;
+    beside = next;
+    container.classList.toggle('railed', beside);
+    items.forEach((item) => item.element.classList.remove('viz-on'));
+
+    if (beside) {
+      links = document.createElementNS(SVG, 'svg');
+      links.setAttribute('class', 'viz-links');
+      links.setAttribute('aria-hidden', 'true');
+      for (const item of items) {
+        item.anchor = anchorOf(item.element);
+        item.anchor.classList.add('viz-anchor');
+        item.last = lastAbout(item.element) || item.anchor;
+        item.link = document.createElementNS(SVG, 'g');
+        item.link.setAttribute('class', 'viz-link');
+        const id = `viz-pen-${masks += 1}`;
+        item.link.innerHTML = `<mask id="${id}" maskUnits="userSpaceOnUse"><path class="viz-pen"/></mask>`
+          + `<path class="viz-line" mask="url(#${id})"/><circle r="3"/>`;
+        [item.cover, item.line, item.dot] = item.link.children;
+        item.pen = item.cover.firstChild;
+        links.append(item.link);
+      }
+      container.append(links);
+      sizes.observe(container);
+      items.forEach((item) => sizes.observe(item.card));
+      window.addEventListener('scroll', redraw, { passive: true });
+      window.addEventListener('resize', arrange);
+      arrange();
+    } else {
+      sizes.disconnect();
+      window.removeEventListener('scroll', redraw);
+      window.removeEventListener('resize', arrange);
+      cancelAnimationFrame(frame);
+      frame = 0;
+      links.remove();
+      for (const item of items) {
+        item.anchor.classList.remove('viz-anchor', 'viz-anchor-on');
+        item.card.style.top = '';
+      }
+    }
+  };
+
+  const wide = window.matchMedia(BESIDE);
+  const onWidth = () => setBeside(wide.matches && items.every((item) => anchorOf(item.element)));
+  wide.addEventListener('change', onWidth);
+  onWidth();
+  cleanups.push(() => {
+    wide.removeEventListener('change', onWidth);
+    setBeside(false);
+  });
+
+  return stopAll;
 }
 
 export { mountVisuals };
