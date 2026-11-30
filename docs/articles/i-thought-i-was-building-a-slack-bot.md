@@ -5,22 +5,35 @@ I typed _"hello?"_. Then three dots. Then a question mark. For half an hour the 
 The funny part is that Scout was working the whole time, I just couldn't see it. **And I'm the one who built it.**
 
 ## Some context first
-Scout was an AI assistant I built at work. It lived in Slack and answered questions about the business: pull a number, chart a trend, research something and write it up.
+Scout was an AI assistant I built at work. It started as a side project that lived in Slack and answered questions about the business: pull a number, chart a trend, research something and write it up. Over time it got its own computer, memory, a team of helper agents, and it could even publish pages wired to live data.
 
-I built it when Claude had no Slack app, no artifacts connected to your tools, and no integrations with a data warehouse. All of that is supported now, so Scout's purpose has been achieved, and I'm honestly fine with that.
+I built it when Claude had no Slack app, no artifacts connected to your tools, and no integrations with a data warehouse. All of that is supported now, so Scout's purpose has been met, and I'm honestly fine with that.
 
 What I thought was going to be _just a Slack bot_ turned out to be six architectures and about 1,300 commits over a year. I learned a lot along the way, and I want to share the lessons that I think matter the most if you're building AI agents.
 
 A quick note on terms before we start. A model only reads text and writes text back, and it forgets everything between calls. An **agent** is that model running in a loop: it reads the request, uses a tool, reads the result, and keeps going until the job is done. The code that runs the loop is called the **harness**.
 
+<figure data-viz="loop"><figcaption>A simple question going through Scout. The model never touches the data itself, it asks a tool and reads what comes back.</figcaption></figure>
+
 ### 1. People expect a reaction
 When you ask a coworker something, they react. They nod, they say _"let me check"_, you can see them thinking. An agent that works in silence feels broken even when it's doing fine, which is exactly what happened to me that day.
 
-Here's what fixed it. A question like _"how many active customers did we have last month?"_ took Scout about twenty seconds to answer. Six seconds in, it would post one line: _"Pulling active customers now. August, the latest complete month."_
+The first fix was small. Before doing any work, Scout writes one short heads-up like a coworker would: _"Pulling active customers now. August, the latest complete month."_
+
+<figure data-viz="wait"><figcaption>Same question, same twenty seconds. The only difference is one line at second six.</figcaption></figure>
 
 That's it! One line, and now you know it understood the question and which month it picked.
 
-It took me way too long to get there. I tried a second, smaller model that only wrote status updates, emoji reactions, live step lists, and rotating loading messages. Some of it helped and some of it was just noise. What stayed was one rule in Scout's instructions: before doing any work, write a short heads-up like a coworker would.
+Long tasks were a lot harder. You tell Scout to go do an analysis, and it might take a minute or it might take half an hour. The user only sees Scout's promise that it's going to do the thing. I was scratching my head with this one for a while, because there are a few ways to get an agent's messages back to the user and I didn't love any of them:
+
+* **Streaming:** You get every message as it happens, as long as the connection holds up. When it breaks, that message is gone and the user only sees silence.
+* **Webhooks:** Reliable, but they fire when the agent stops. If the task took 30 minutes, the user gets a response after 30 minutes.
+* **Polling:** It works, but it adds latency, and to be honest it felt like wasting compute and maintenance on a workaround.
+* **The agent answers with a tool call:** No plumbing at all, but now you deal with a behavioral issue. What if the agent decides not to use the tool? I tried it, and in a few instances Scout just forgot to answer.
+
+<figure data-viz="transport"><figcaption>The same 30-minute task, four ways. The agent has something to say six times, and what the person sees depends on how the messages travel.</figcaption></figure>
+
+I ended up running a multi-layer approach. I didn't like the complexity of it, but it's what worked. Scout stopped showing loading messages that blocked you from sending follow-ups, it answered in a few seconds, and it did the heavy work in the background.
 
 Something I didn't expect: **a weaker model that acknowledges you and shows its work feels smarter than a stronger one that goes quiet.**
 
@@ -29,48 +42,54 @@ Something I didn't expect: **a weaker model that acknowledges you and shows its 
 ### 2. Context is everything, and it's not free
 Models are good out of the box, but they don't know your company.
 
-Scout got its context from four places: its instructions, the descriptions of its tools (that's the only way a model knows what a tool is for), the notes it kept about each person, and what it knew about the business. The last one made the biggest difference. When Scout met someone new it looked up their role and their goals first, so it wasn't answering a stranger anymore.
+Scout got its context from four places: its instructions, the descriptions of its tools (that's the only way a model knows what a tool is for), the notes it kept about each person, and what it knew about the business. The last one made the biggest difference. When Scout met someone new it offered to look up their role and their goals first, so it wasn't answering a stranger anymore.
 
-However, every word of context gets read again, and paid for, on every single turn.
+However, every word of context gets read again, and paid for, on every single turn. Long conversations got slow, then expensive, and sometimes Scout just got stuck. I had to ask everyone to open a new chat for every new topic. Big AI already has enough coin.
 
-Scout had a feature called Dreaming. It's a memory consolidation technique: every morning it re-read up to fifty past conversations for every active user to tidy up its memory. This helped older models that struggled with long context.
+Then there was Dreaming. It's a memory consolidation technique: every morning Scout re-read up to fifty past conversations for every active user to tidy up its memory. This helped older models that struggled with long context.
 
 Guess what? **It ended up being half of Scout's bill.** Newer models recall things just fine without it, so I turned it off.
 
 > Soon enough, I learned my second lesson: context can make your product, and it can also become your biggest expense without you noticing.
 
 ### 3. Give the AI a computer, not just tools
-This one took me a while to understand. I was so focused on the people using Scout that I didn't think about Scout's own experience.
+The first Scout was one agent inside a single container that everyone shared. One day it got stuck running two expensive queries, ran out of memory, and stopped answering everybody. Poor little guy.
 
-Imagine someone hands you a hundred pages of financial data and asks _"what do you think about our revenue?"_, but you have no calculator, no spreadsheet, and nowhere to write. You would skim and guess. That's an AI with a pile of data and only a few tools.
+I added guardrails first: the warehouse cancelled any query that ran for more than 30 seconds, and results were capped at 100 rows. The real fix came later, when every conversation got its own small computer with a filesystem, a terminal, Python, and a browser. Now you could push Scout harder without breaking someone else's work.
 
-So Scout got its own small computer for each conversation: a filesystem, a terminal, Python, and a browser. With that it can save the data, write a script to clean it, compare months, run statistical tests, and actually check its own work.
+It turned out to be more than a safety thing. Imagine someone hands you a hundred pages of financial data and asks _"what do you think about our revenue?"_, but you have no calculator, no spreadsheet, and nowhere to write. You would skim and guess. That's an AI with a pile of data and only a few tools.
 
-Ask it which customers churned last month and to chart it, and it would work for about two minutes, make eleven tool calls, and drop the chart in the thread.
+With its own computer, Scout can save the data, write a script to clean it, compare months, run statistical tests, and actually check its own work.
+
+<figure data-viz="room"><figcaption>"Which customers churned last month? Chart it." This is roughly what that looks like from the inside.</figcaption></figure>
+
+This changed how I worked too. Part of my day was talking to Scout to see what I could improve for it. Sometimes it complained about not having access to something, or that it had to build workarounds to fix broken stuff. It's like it had a little wishlist, and I kept building until it could work without complications.
 
 > The third lesson: agents guess when the environment makes the job hard, so fix the environment before you blame the model.
 
 ### 4. Not every question needs an agent
 That freedom is slow, and every step is billed. Also, a lot of questions don't need it. _"What was our MRR last month?"_ has exactly one right answer.
 
-For those, Scout asked a semantic layer where every metric has one agreed definition. One call, and the same number every time. I learned why this matters when a query built on the wrong table quietly dropped paying customers from a revenue total.
+For those, Scout asked a semantic layer where every metric has one agreed definition. One call, and the same number every time. In the end this is what people valued the most: numbers they could trust, the same ones they saw in their leadership meetings, because Scout was wired to **not** make up its own definitions.
 
-Tools need the same care. At one point Scout had so many of them that it kept picking the wrong one, and a teammate asked me if Scout was drunk. It wasn't, it just had too many tools.
+Tools need the same care. Every integration I connected added more tool descriptions to the context. With all eight connected, Scout had to read over 400,000 tokens before it could even say hello, and it kept picking the wrong tool. One day a teammate asked me in a public channel if Scout was drunk. I had to admit it was, a bit. It was too many tools.
+
+<figure data-viz="tools"><figcaption>Tool descriptions are context too. Splitting them across specialist agents meant no single agent had to read all of them.</figcaption></figure>
+
+I also capped Scout at 25 steps per question. Most answers take 5 to 15, and the cap prevents the rare case where it gets stuck in a loop and never answers.
 
 The thing is, when an agent stumbles and recovers by itself you won't see an error anywhere. You'll only see it on the bill.
 
 > Yet again, I learned another lesson: errors show up in your logs, but wrong tool calls and retries only show up on your bill, so track both.
 
 ### 5. Token pricing can be misleading
-I have to be honest, I assumed the cheapest model per token was the cheapest model to run. So before switching models I measured it, with the same three analysis threads and the same answers:
+I have to be honest, I assumed the cheapest model per token was the cheapest model to run. So before switching models I measured it. I grabbed the most common workflows from real Scout sessions and ran them on three setups:
 
-| Model | Effort | Cost | Model calls | Time |
-| --- | --- | --- | --- | --- |
-| Opus 5 | Extra high | ~$9 | 76 | 24 min |
-| Opus 5 | Low | ~$12 | 100 | 30 min |
-| Fable 5.1 | Low | ~$8 | 54 | 18 min |
+<figure data-viz="price"><figcaption>Cost, model calls, and time to finish the same three analysis threads.</figcaption></figure>
 
-Fable costs twice as much per token as Opus 5, and **it was still the cheapest per task.** The option that sounds cheapest, Opus 5 at low effort, was the most expensive one. A stronger model makes fewer mistakes, takes fewer steps, and reads less.
+Opus 5 on low effort, the option that sounds cheapest, was the most expensive one and the one that took the longest. Fable costs twice as much per token and it was the cheapest per task.
+
+Higher intelligence means fewer mistakes and fewer steps to get things done. Fewer steps means less thinking, and less thinking means a lower bill, because you're billed by words processed.
 
 Nineteen days later a newer model came out that was better and cheaper per token than both, and Scout switched the same day. I could do that because I already had a small set of real tasks to score models on quality, time, and cost.
 
@@ -79,24 +98,28 @@ Nineteen days later a newer model came out that was better and cheaper per token
 ### 6. Budget shapes every PR you ship
 And I mean that quite literally. This is what a year of Scout looked like:
 
-1. **One agent** inside a single shared container.
-2. **A computer for each conversation**, which I ran and maintained by hand.
-3. **A managed platform** that runs the loop and the sandbox for me.
-4. **A coordinator with specialist agents.** With all eight integrations connected, Scout had to read over 400,000 tokens of tool descriptions before it could even say hello. Splitting them across specialists cut that by 97%.
-5. **A fast front desk agent** that answered in about two seconds and handed the heavy work to the specialists.
-6. **One agent again**, with skills it only loads when a task needs them.
+<figure data-viz="arch"><figcaption>Six architectures in a year. Most of the moves were about speed or money.</figcaption></figure>
 
-Number five was fast and it was good, but it was also expensive. In the peak month half of the bill was Dreaming, and almost another third was all those helper agents.
+Number five was fast and it was good, but it was also expensive. In the peak month half of the bill was Dreaming, and almost another third was all those helper agents. Subagents need to do their own thinking, and more thinking means more words processed.
 
-So I shipped the breaking changes: Dreaming off, one agent instead of a team, shorter instructions, and a stronger model. The next month cost less than half, the one after was on pace for less than a third, and Scout didn't get worse.
+So I shipped the breaking changes: Dreaming off, one agent instead of a team, shorter instructions, and a stronger model. Building a page went from 20 or 30 steps to 5 or 10. The next month cost less than half, and the one after was on pace for less than a third.
+
+It wasn't free. The new Scout felt slower when answering messages. It's a trade-off, but I prefer Scout being accurate and cost-effective rather than fast and expensive.
 
 Then there's **caching**, which might be the biggest one. The model re-reads the whole conversation on every turn, and prompt caching lets it skip what hasn't changed at a fraction of the price. The catch is that the cache only matches from the very beginning. If you change one character near the start, everything after it is read again at full price.
 
-Scout's prompt had a sign-in link with a timestamp that changed every second, which would have broken the cache on every turn. The fix was rounding it to the hour.
+<figure data-viz="cache"><figcaption>Scout's prompt had a sign-in link with a timestamp that changed every second. The fix was rounding it to the hour.</figcaption></figure>
 
 With the cache serving about 85% of what Scout read, my estimate was that caching alone saved several times the entire bill. And if it breaks, nothing looks wrong. The agent keeps working until the invoice shows up.
 
 > And with this I learned a valuable lesson: every architecture decision is also a budget decision. I prefer to start with a tight budget and loosen it, rather than spend big and then cut.
+
+## Then Claude caught up
+Back in February I was already wondering if I could just use Claude and focus on connectors and skills, instead of maintaining my own agent. It wasn't there yet.
+
+In May I rewrote Scout on a managed platform, and a lot of the infrastructure I ran by hand was gone. In June, Anthropic shipped its own agent for Slack. I told my team it couldn't replace Scout yet, but it soon would. By September, Claude had the same data integrations Scout used to pull trusted metrics, and I was the one saying there was no reason to keep Scout around.
+
+It's a weird thing to recommend retiring the thing you built. But what I wanted was for people to get answers they can trust, and now they get that without anyone having to jump when Scout breaks.
 
 ## Conclusion and recommendations
 If you're about to build an agent, here's what I would tell you:
@@ -108,7 +131,7 @@ If you're about to build an agent, here's what I would tell you:
 5. **Keep your own benchmark:** A handful of real tasks is enough to make a model upgrade a same-day decision.
 6. **Use AI to build AI:** Two out of every three commits in Scout's repository were written with Claude.
 
-Scout's purpose has been achieved and the platform does that job now. It was still worth it, because I wouldn't know any of this otherwise. It has been an incredible journey for me, and it feels like it's just starting.
+Agentic systems are fun to build, but also very hard to wire up. Not only technically, sometimes they go do their own stuff like little kids. And still, the thing you're building talks back and lets you know what it needs to succeed. It has been an incredible journey for me, and it feels like it's just starting.
 
 ## Further reading
 These are the resources from Anthropic that helped me the most:

@@ -756,6 +756,281 @@ main.shell { padding-bottom: 128px; }
 .article-body td { padding: 8px 10px; border-bottom: 1px solid var(--divider); text-align: left; }
 .article-body th { color: var(--fg-muted); font-weight: 500; }
 
+/* -------------------------------------------------
+   Essay figures (visuals.js) — a pane inside the text that plays when the
+   reader scrolls to it. Anything with data-at starts hidden and is shown
+   when it gets the class "on".
+   ------------------------------------------------- */
+.article-body figure[data-viz] {
+  margin-right: 0;
+  margin-left: 0;
+  border: 1px solid var(--divider);
+  border-radius: var(--r-3);
+  background: var(--bg-elev);
+  overflow: hidden;
+}
+.article-body figure[data-viz] { margin-top: 1.8em; margin-bottom: 1.8em; }
+.viz .pane-head { border-top: 1px solid transparent; transition: border-color var(--dur) var(--ease); }
+.viz .pane-name { display: flex; align-items: center; gap: 8px; transition: color var(--dur) var(--ease); }
+.viz .pane-name::before { content: ''; width: 6px; height: 6px; background: currentColor; }
+.viz-replay {
+  position: relative;
+  flex: none;
+  white-space: nowrap;
+  color: var(--fg-subtle);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  transition: color var(--dur) var(--ease);
+}
+.viz-replay::before { content: '↻ '; }
+.viz-replay:hover { color: var(--accent); }
+.viz figcaption {
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--divider);
+  color: var(--fg-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.viz-stage {
+  padding: 18px 16px 16px;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.viz-stage b { color: var(--fg); font-weight: 500; }
+.viz-stage small { display: block; color: var(--fg-subtle); font-size: 11px; }
+.viz-stage i { font-style: normal; }
+.viz-stage [data-at] {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 360ms var(--ease), transform 360ms var(--ease);
+}
+.viz-stage [data-at].on { opacity: 1; transform: none; }
+.vz-stats { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--divider-strong); color: var(--fg); }
+.vz-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 11px; }
+.vz-legend span { display: inline-flex; align-items: center; gap: 7px; }
+
+/* The agent loop: the parts, and a log that lights them up in turn. */
+.vz-nodes, .vz-group { display: flex; align-items: center; gap: 10px; }
+.vz-nodes { flex-wrap: wrap; }
+.vz-group {
+  position: relative;
+  padding: 20px 10px 10px;
+  border: 1px dashed var(--divider-strong);
+  border-radius: var(--r-3);
+}
+.viz-stage .vz-group-name { position: absolute; top: 3px; left: 10px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+.vz-node {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--r-2);
+  background: var(--bg);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.vz-arrow, .vz-down { color: var(--fg-subtle); }
+[data-active="slack"] [data-n="slack"].vz-node,
+[data-active="model"] [data-n="model"].vz-node,
+[data-active="tool"] [data-n="tool"].vz-node { border-color: var(--accent); background: var(--accent-soft); }
+.vz-log { display: grid; gap: 6px; margin-top: 16px; }
+.vz-log > div { display: grid; grid-template-columns: 9ch minmax(0, 1fr); gap: 12px; }
+.vz-log span:first-child { color: var(--accent); }
+.vz-log span:last-child { color: var(--fg); }
+
+/* Two chats on the same clock. */
+.vz-clock { margin-bottom: 12px; }
+.viz-stage .vz-clock b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.vz-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vz-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--divider);
+  border-radius: var(--r-2);
+  background: var(--bg);
+}
+.vz-chat-name { margin-bottom: 2px; color: var(--fg-subtle); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.vz-msg {
+  max-width: 94%;
+  padding: 7px 10px;
+  border-radius: var(--r-3);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.vz-msg.me { align-self: flex-end; background: var(--accent-soft); }
+.vz-msg.bot { align-self: flex-start; border: 1px solid var(--divider-strong); background: var(--bg-elev); }
+.vz-msg i { display: block; color: var(--accent); font-family: var(--font-mono); font-size: 10.5px; }
+
+/* Lanes over the length of a task, with a playhead crossing them. */
+.vz-axis { display: flex; justify-content: space-between; margin-left: calc(11ch + 12px); color: var(--fg-subtle); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.vz-lanes { position: relative; display: grid; gap: 14px; margin-top: 8px; }
+.vz-lane { display: grid; grid-template-columns: 11ch minmax(0, 1fr); column-gap: 12px; align-items: end; }
+.vz-lane small { grid-column: 2; margin-top: 5px; }
+.vz-track { position: relative; height: 20px; border-bottom: 1px solid var(--divider-strong); }
+.vz-due { position: absolute; bottom: -1px; width: 1px; height: 7px; background: var(--fg-subtle); }
+.vz-dot {
+  position: absolute;
+  bottom: 5px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.viz-stage .vz-dot { transform: scale(0.2); }
+.viz-stage .vz-dot.on { transform: none; }
+.vz-dot.lost { background: none; color: var(--fg-muted); font-size: 15px; line-height: 10px; text-align: center; }
+.viz-stage .vz-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(11ch + 12px);
+  width: 1px;
+  background: var(--accent);
+  opacity: 0;
+  transform: none;
+  transition: none;
+}
+.viz-stage .vz-head.on { left: 100%; opacity: 0.55; transition: left 6000ms linear, opacity 200ms linear; }
+.vz-legend .vz-due, .vz-legend .vz-dot { position: static; flex: none; margin: 0; }
+
+/* A terminal that types its commands. */
+.vz-term {
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid var(--divider);
+  border-radius: var(--r-2);
+  background: var(--bg-sunk);
+  color: var(--fg);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.viz-stage .vz-term b { color: var(--accent); font-weight: 400; }
+.vz-term .out { color: var(--fg-muted); }
+.vz-term .out.ok { color: var(--fg); }
+.vz-cmd { display: inline-block; width: 0; overflow: hidden; vertical-align: bottom; }
+.on > .vz-cmd { width: calc(var(--n) * 1ch); transition: width calc(var(--n) * 30ms) steps(var(--n)) 200ms; }
+
+/* How much there is to read before the first word. */
+.vz-meter + .vz-meter { margin-top: 20px; }
+.vz-meter-name { margin-bottom: 8px; color: var(--fg); }
+.vz-segs { display: flex; gap: 2px; height: 28px; border-radius: var(--r-1); background: var(--bg-sunk); }
+.vz-segs i { flex: 1; background: var(--accent); }
+.vz-segs.after i { flex: 0 0 3%; background: var(--fg); }
+.vz-seg-names { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: 11px; }
+.vz-meter-value { margin-top: 8px; }
+
+/* Bars that grow to their value. */
+.vz-cost { display: grid; grid-template-columns: 12ch minmax(0, 1fr) 16ch; gap: 12px; align-items: center; padding: 9px 0; }
+.vz-cost + .vz-cost { border-top: 1px solid var(--divider); }
+.vz-cost-value { text-align: right; }
+.vz-bar { height: 12px; border-radius: var(--r-1); background: var(--bg-sunk); overflow: hidden; }
+.vz-bar i { display: block; width: 0; height: 100%; background: var(--fg-subtle); transition: width 900ms var(--ease) 200ms; }
+.on > .vz-bar i { width: var(--w); }
+.vz-cost.best .vz-bar i { background: var(--accent); }
+.viz-stage .vz-cost.best b { color: var(--accent); }
+
+/* A stepper through small box diagrams. */
+.vz-steps { display: flex; gap: 6px; }
+.vz-steps button {
+  position: relative;
+  width: 32px;
+  height: 26px;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--r-2);
+  color: var(--fg-muted);
+  font: inherit;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.vz-steps button:hover { color: var(--fg); }
+.vz-steps button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.vz-stage-name { margin-top: 14px; color: var(--fg); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+.vz-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 138px;
+  margin: 10px 0;
+  padding: 14px 8px;
+  border: 1px solid var(--divider);
+  border-radius: var(--r-2);
+  background: var(--bg);
+  opacity: 0;
+}
+.vz-diagram.in { opacity: 1; transition: opacity 420ms var(--ease); }
+.vz-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+.vz-box { padding: 6px 10px; border: 1px solid var(--divider-strong); border-radius: var(--r-2); background: var(--bg-elev); color: var(--fg); font-size: 12px; text-align: center; }
+.vz-box.who { border-style: dashed; background: none; color: var(--fg-muted); }
+.vz-box.wide { min-width: min(100%, 30ch); }
+.vz-box.hot { border-color: var(--accent); color: var(--accent); }
+.vz-box.skill { border-style: dotted; color: var(--fg-muted); }
+.vz-stage-note { min-height: 3em; color: var(--fg-muted); font-family: var(--font-body); font-size: 14px; }
+
+/* What each turn re-reads, and which part of it the cache covers. */
+.vz-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 9px 11px;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--r-2);
+  color: var(--fg);
+  cursor: pointer;
+}
+.vz-switch input { flex: none; width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--accent); }
+.vz-turn { display: grid; grid-template-columns: 7ch minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 8px; }
+.vz-ctx { display: flex; gap: 2px; height: 26px; }
+.vz-ctx i {
+  display: flex;
+  flex: 0 0 var(--w);
+  align-items: center;
+  min-width: 0;
+  padding: 0 6px;
+  overflow: hidden;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 10.5px;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.vz-cache .vz-turn:not(.first) .pre { background: var(--bg-sunk); box-shadow: inset 0 0 0 1px var(--divider-strong); color: var(--fg-muted); }
+.vz-cache.broken .vz-turn:not(.first) .pre { background: var(--accent); box-shadow: none; color: var(--bg); }
+.vz-ctx em { display: none; margin-right: 4px; font-style: normal; }
+.broken .vz-ctx em { display: inline; }
+.vz-key { flex: none; width: 12px; height: 12px; }
+.vz-key.cached { background: var(--bg-sunk); box-shadow: inset 0 0 0 1px var(--divider-strong); }
+.vz-key.fresh { background: var(--accent); }
+.if-broken, .broken .if-ok { display: none; }
+.broken .if-broken { display: inline; color: var(--accent); }
+
+@media (max-width: 600px) {
+  .viz-stage { padding: 16px 12px 14px; }
+  .vz-cols { grid-template-columns: 1fr; }
+  .vz-cost { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
+  .vz-cost .vz-bar { grid-column: 1 / -1; order: 3; }
+  .vz-axis { margin-left: 0; }
+  .vz-lane { grid-template-columns: minmax(0, 1fr); }
+  .vz-lane small { grid-column: 1; }
+  .viz-stage .vz-head { left: 0; }
+}
+
+@media (pointer: coarse) {
+  .viz .pane-head { height: 44px; }
+  .viz-replay::after { content: ''; position: absolute; top: 50%; right: -8px; left: -8px; height: 44px; transform: translateY(-50%); }
+  .vz-steps button { width: 44px; height: 44px; }
+  .vz-switch { padding: 12px 11px; }
+}
+
 /* PrismJS tokens, using only theme colors so they read in all three themes. */
 .article-body .token.comment,
 .article-body .token.prolog,

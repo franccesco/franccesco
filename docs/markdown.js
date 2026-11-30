@@ -11,6 +11,7 @@ import 'prismjs/components/prism-toml.js';
 import 'prismjs/components/prism-yaml.js';
 // Pixel sizes of the files under assets/images, written by scripts/media-sizes.mjs.
 import mediaSizes from './articles/media.json';
+import { mountVisuals } from './visuals.js';
 
 marked.setOptions({
   gfm: true,
@@ -88,7 +89,12 @@ function playInView(container) {
 // Run once the rendered article is in the DOM. Returns a cleanup function.
 function enhance(container) {
   highlight(container);
-  return playInView(container);
+  const stopClips = playInView(container);
+  const stopVisuals = mountVisuals(container);
+  return () => {
+    stopClips();
+    stopVisuals();
+  };
 }
 
 export { enhance, render };

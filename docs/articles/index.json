@@ -6,7 +6,7 @@
     "description": "What I thought was going to be just a Slack bot turned out to be six architectures and 1,300 commits. These are the lessons I learned about building AI agents, from people's expectations to how budget shapes every PR.",
     "topic": "ai",
     "icon": "chat",
-    "minutes": 8
+    "minutes": 11
   },
   {
     "slug": "why-data-should-be-the-backbone-of-your-companys-culture",
