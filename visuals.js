@@ -1,8 +1,8 @@
 // visuals.js — small animated figures inside an essay.
 //
 // An essay places one with `<figure data-viz="name"><figcaption>…</figcaption></figure>`.
-// Each figure is drawn as a pane, like the ones on the homepage, and plays once
-// when the reader scrolls to it. The pane's replay button plays it again.
+// Each figure is drawn as a framed box with a title, and plays once when the
+// reader scrolls to it. The replay button in its title row plays it again.
 //
 // How a figure is animated: an element with `data-at="1200"` gets the class
 // `on` 1.2 seconds after the figure starts. `data-n` on such an element names
@@ -383,11 +383,11 @@ function mountVisuals(container) {
     const figure = FIGURES[element.dataset.viz];
     if (!figure) continue;
 
-    element.querySelectorAll(':scope > .pane-head, :scope > .viz-stage').forEach((old) => old.remove());
+    element.querySelectorAll(':scope > .viz-head, :scope > .viz-stage').forEach((old) => old.remove());
     element.classList.add('viz');
     const head = document.createElement('div');
-    head.className = 'pane-head';
-    head.innerHTML = `<span class="pane-name">${figure.title}</span><button type="button" class="viz-replay">replay</button>`;
+    head.className = 'viz-head';
+    head.innerHTML = `<span class="viz-name">${figure.title}</span><button type="button" class="viz-replay">replay</button>`;
     const stage = document.createElement('div');
     stage.className = `viz-stage vz-${element.dataset.viz}`;
     stage.innerHTML = figure.html;
@@ -413,10 +413,10 @@ function mountVisuals(container) {
   }
 
   // A figure plays the first time its middle comes into the middle of the
-  // screen, and is the lit pane for as long as it stays there.
+  // screen, and its title is lit for as long as it stays there.
   const observer = new IntersectionObserver((entries) => {
     for (const { target, isIntersecting } of entries) {
-      target.classList.toggle('pane-on', isIntersecting);
+      target.classList.toggle('viz-on', isIntersecting);
       if (isIntersecting && starters.has(target)) {
         starters.get(target)(true);
         starters.delete(target);
