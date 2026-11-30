@@ -385,6 +385,18 @@ const BESIDE = '(min-width: 1180px)';
 // stays on screen while they are read.
 const FOLLOWING = 2;
 
+// The end of a line on its figure is on a spring: how hard it pulls toward
+// its place, and how much it is slowed, so that it settles without swinging.
+const SPRING = 300;
+const DAMPING = 27;
+
+// How far, in pixels, a line may lean toward its figure while it is still
+// in the column. More would run it into the text above or below.
+const LEAN = 11;
+
+// Numbers the masks of the lines, whose ids have to be different on a page.
+let masks = 0;
+
 const SVG = 'http://www.w3.org/2000/svg';
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
@@ -498,13 +510,17 @@ function mountVisuals(container) {
 
   let links = null;
   let frame = 0;
+  let drawn = 0;
 
   // Redraws what depends on the scroll position: which figure is on stage,
   // and the line from its paragraph. The figure itself is held in the middle
   // of the screen by CSS (position: sticky), so nothing here moves it.
-  const draw = () => {
+  const draw = (now) => {
     frame = 0;
     if (!beside) return;
+    // Time since the last frame, for the spring below.
+    const step = Math.min(0.032, Math.max(0.001, (now - drawn) / 1000)) || 0.016;
+    drawn = now;
     const view = window.innerHeight;
     const box = container.getBoundingClientRect();
 
@@ -524,26 +540,57 @@ function mountVisuals(container) {
       // The line holds on to the figure for as long as the end of its
       // paragraph is on the screen, and lets go once that has scrolled away.
       const end = item.at.top + item.tail.y;
-      item.link.classList.toggle('on', on && end > 0 && end < view);
+      const linked = on && end > 0 && end < view;
+      const fresh = linked && !item.link.classList.contains('on');
+      item.link.classList.toggle('on', linked);
       if (!on) continue;
 
-      // The line carries on from where the paragraph's underline ends: along
-      // to the edge of the column, then across the gap to the figure in one
-      // curve that leaves and arrives level, steeper the further apart the two
-      // are. It meets the figure's edge at its own height where it can, or at
-      // the nearest corner. The edge is read from the figure's slot, which
+      // The line carries on from where the paragraph's underline ends and
+      // meets the figure's edge at its own height where it can, or at the
+      // nearest corner. That end is on a spring: as the page scrolls it
+      // trails a little behind and then settles, so the line bends like a
+      // thread, not a rod. The edge is read from the figure's slot, which
       // does not move as the box comes in.
       const rect = item.card.getBoundingClientRect();
+      const target = clamp(end, rect.top + 17, rect.bottom - 17);
+      if (fresh || still()) {
+        item.end = target;
+        item.speed = 0;
+      } else {
+        item.speed += (SPRING * (target - item.end) - DAMPING * item.speed) * step;
+        item.end += item.speed * step;
+        if (Math.abs(target - item.end) < 0.3 && Math.abs(item.speed) < 3) item.end = target;
+        else redraw();
+      }
+
+      // Its path: along under the rest of the last line, leaning toward the
+      // figure, then across the gap between the column and the figure in one
+      // curve that arrives level.
       const fromX = item.at.left - box.left + item.tail.x + 8;
-      const fromY = item.at.top - box.top + item.tail.y;
+      const fromY = end - box.top;
       const toX = item.element.getBoundingClientRect().left - box.left;
-      const toY = clamp(fromY, rect.top - box.top + 17, rect.bottom - box.top - 17);
-      const bendX = Math.max(fromX, box.width + 2);
-      const pull = (toX - bendX) * (0.55 + 0.35 * Math.min(1, Math.abs(toY - fromY) / 220));
-      item.link.firstChild.setAttribute('d', `M${fromX} ${fromY}H${bendX}`
-        + `C${bendX + pull} ${fromY} ${toX - pull} ${toY} ${toX} ${toY}`);
-      item.link.lastChild.setAttribute('cx', toX);
-      item.link.lastChild.setAttribute('cy', toY);
+      const toY = item.end - box.top;
+      const run = Math.max(0, box.width + 2 - fromX);
+      const bendX = fromX + run;
+      const lean = clamp((toY - fromY) * 0.2, -LEAN, LEAN) * Math.min(1, run / 140);
+      const bendY = fromY + lean;
+      const pull = (toX - bendX) * (0.5 + 0.3 * Math.min(1, Math.abs(toY - bendY) / 220));
+      // The curve leaves the bend the way the first part came into it.
+      const slope = run ? (lean * 0.5) / (run * 0.3) : 0;
+      const d = (run ? `M${fromX} ${fromY}C${fromX + run * 0.45} ${fromY} ${bendX - run * 0.3} ${bendY - lean * 0.5} ${bendX} ${bendY}` : `M${fromX} ${fromY}`)
+        + `C${bendX + pull} ${bendY + pull * slope} ${toX - pull} ${toY} ${toX} ${toY}`;
+      item.line.setAttribute('d', d);
+      item.pen.setAttribute('d', d);
+      // The line is seen through a mask that is drawn from the paragraph to
+      // the figure (site.css). The mask needs to know where the line is, and
+      // a length no shorter than the line's.
+      const top = Math.min(fromY, toY) - 24;
+      for (const [name, value] of [['x', fromX - 12], ['y', top], ['width', toX - fromX + 24], ['height', Math.max(fromY, toY) + 24 - top]]) {
+        item.cover.setAttribute(name, value);
+      }
+      item.link.style.setProperty('--pen', Math.ceil(toX - fromX + Math.abs(toY - fromY) + 24));
+      item.dot.setAttribute('cx', toX);
+      item.dot.setAttribute('cy', toY);
     }
     if (current) reach(current);
   };
@@ -595,10 +642,11 @@ function mountVisuals(container) {
         item.last = lastAbout(item.element) || item.anchor;
         item.link = document.createElementNS(SVG, 'g');
         item.link.setAttribute('class', 'viz-link');
-        const line = document.createElementNS(SVG, 'path');
-        const end = document.createElementNS(SVG, 'circle');
-        end.setAttribute('r', '3');
-        item.link.append(line, end);
+        const id = `viz-pen-${masks += 1}`;
+        item.link.innerHTML = `<mask id="${id}" maskUnits="userSpaceOnUse"><path class="viz-pen"/></mask>`
+          + `<path class="viz-line" mask="url(#${id})"/><circle r="3"/>`;
+        [item.cover, item.line, item.dot] = item.link.children;
+        item.pen = item.cover.firstChild;
         links.append(item.link);
       }
       container.append(links);
