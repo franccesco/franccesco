@@ -385,43 +385,6 @@ const BESIDE = '(min-width: 1180px)';
 // stays on screen while they are read.
 const FOLLOWING = 2;
 
-// The line from a paragraph to its figure looks drawn by hand: it is never
-// quite straight. STEP is the distance between the points it is drawn
-// through, SWAY how far an underline strays from straight, and WAVE how far
-// the line waves on its way to the figure, all in pixels.
-const STEP = 8;
-const SWAY = 1.2;
-const WAVE = 3.5;
-
-// A slow, uneven wander between -1 and 1 along a line, different per `seed`.
-const drift = (along, seed) => 0.6 * Math.sin(along / 58 + seed * 3.1) + 0.4 * Math.sin(along / 21 + seed * 7.3);
-
-// A smooth path through `points`, each first moved sideways off the line by
-// `sway(distance along the line, index)`. Returns the path and its length.
-const penned = (points, sway) => {
-  let along = 0;
-  const moved = points.map(([x, y], i) => {
-    const [beforeX, beforeY] = points[Math.max(0, i - 1)];
-    const [afterX, afterY] = points[Math.min(points.length - 1, i + 1)];
-    if (i) along += Math.hypot(x - beforeX, y - beforeY);
-    const span = Math.hypot(afterX - beforeX, afterY - beforeY) || 1;
-    const off = sway(along, i);
-    return [x - ((afterY - beforeY) / span) * off, y + ((afterX - beforeX) / span) * off];
-  });
-  const r = (value) => Math.round(value * 10) / 10;
-  let d = `M${r(moved[0][0])} ${r(moved[0][1])}`;
-  for (let i = 1; i < moved.length - 1; i += 1) {
-    const [x, y] = moved[i];
-    const [nextX, nextY] = moved[i + 1];
-    d += `Q${r(x)} ${r(y)} ${r((x + nextX) / 2)} ${r((y + nextY) / 2)}`;
-  }
-  const [endX, endY] = moved[moved.length - 1];
-  return { d: `${d}L${r(endX)} ${r(endY)}`, length: along };
-};
-
-// Numbers the masks of the lines, whose ids have to be different on a page.
-let masks = 0;
-
 const SVG = 'http://www.w3.org/2000/svg';
 const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
 
@@ -557,126 +520,59 @@ function mountVisuals(container) {
     for (const item of items) {
       const on = item === current;
       item.element.classList.toggle('viz-on', on);
-      item.link.classList.toggle('on', on);
+      item.anchor.classList.toggle('viz-anchor-on', on);
+      // The line holds on to the figure for as long as the end of its
+      // paragraph is on the screen, and lets go once that has scrolled away.
+      const end = item.at.top + item.tail.y;
+      item.link.classList.toggle('on', on && end > 0 && end < view);
       if (!on) continue;
 
-      // The pen goes on from the end of the last underline: along that line
-      // to the edge of the column, then over to the figure in one loose
-      // curve, waving a little, and ends in an arrowhead. It meets the
-      // figure at its own height where it can, or near the closest corner.
-      // The figure's edge is read from its slot, which does not move as the
-      // box comes in.
+      // The line carries on from where the paragraph's underline ends: along
+      // to the edge of the column, then across the gap to the figure in one
+      // curve that leaves and arrives level, steeper the further apart the two
+      // are. It meets the figure's edge at its own height where it can, or at
+      // the nearest corner. The edge is read from the figure's slot, which
+      // does not move as the box comes in.
       const rect = item.card.getBoundingClientRect();
-      const { left, right, y } = item.line;
-      const tipX = item.element.getBoundingClientRect().left - box.left - 6;
-      const tipY = clamp(y, rect.top - box.top + 22, rect.bottom - box.top - 22);
-      const endX = tipX - 3;
-      const fromX = Math.max(right, box.width + 6);
-      const pull = (endX - fromX) * 0.6;
-      const points = [];
-      for (let x = left; x < fromX; x += STEP) points.push([x, y]);
-      const under = points.length;
-      for (let i = 0; i <= 28; i += 1) {
-        const t = i / 28;
-        const u = 1 - t;
-        points.push([
-          u * u * u * fromX + 3 * u * u * t * (fromX + pull) + 3 * u * t * t * (endX - pull) + t * t * t * endX,
-          u * u * (u + 3 * t) * y + t * t * (3 * u + t) * tipY,
-        ]);
-      }
-      // The line waves from where the text ends to just before the arrowhead.
-      const start = Math.max(0, right - left);
-      const total = start + Math.max(0, fromX - right) + Math.hypot(endX - fromX, tipY - y);
-      const pen = penned(points, (along, i) => {
-        const wave = along > start
-          // Uneven, like a hand's: the waves differ a little in length and height.
-          ? WAVE * (1 + 0.25 * drift(along, item.seed + 1))
-            * Math.sin((along - start) / 14 + item.seed + 0.9 * Math.sin(along / 37 + item.seed))
-            * Math.min(1, (along - start) / 44) * (i < under ? 1 : clamp((total - along) / 36, 0, 1))
-          : 0;
-        return SWAY * drift(along, item.seed) + wave;
-      });
-      const d = item.under + pen.d;
-      item.stroke.setAttribute('d', d);
-      item.pen.setAttribute('d', d);
-      item.link.style.setProperty('--pen', Math.ceil(Math.max(item.longest, pen.length) + 24));
-      // The arrowhead points the way the line comes in.
-      const [nearX, nearY] = points[points.length - 4];
-      const turn = clamp(Math.atan2(tipY - nearY, endX - nearX) * (180 / Math.PI), -55, 55);
-      item.arrow.setAttribute('d', 'M-9 -6.5Q-3.5 -2.5 0 0Q-5 1.5 -10.5 5');
-      item.arrow.setAttribute('transform', `translate(${tipX} ${tipY}) rotate(${Math.round(turn)})`);
-      // The part of the page the line is in, for the mask that draws it.
-      const top = Math.min(item.top, tipY) - 16;
-      const bottom = Math.max(y, tipY) + 16;
-      for (const [name, value] of [['x', -16], ['y', top], ['width', tipX + 32], ['height', bottom - top]]) {
-        item.cover.setAttribute(name, value);
-      }
+      const fromX = item.at.left - box.left + item.tail.x + 8;
+      const fromY = item.at.top - box.top + item.tail.y;
+      const toX = item.element.getBoundingClientRect().left - box.left;
+      const toY = clamp(fromY, rect.top - box.top + 17, rect.bottom - box.top - 17);
+      const bendX = Math.max(fromX, box.width + 2);
+      const pull = (toX - bendX) * (0.55 + 0.35 * Math.min(1, Math.abs(toY - fromY) / 220));
+      item.link.firstChild.setAttribute('d', `M${fromX} ${fromY}H${bendX}`
+        + `C${bendX + pull} ${fromY} ${toX - pull} ${toY} ${toX} ${toY}`);
+      item.link.lastChild.setAttribute('cx', toX);
+      item.link.lastChild.setAttribute('cy', toY);
     }
     if (current) reach(current);
   };
   const redraw = () => { frame ||= requestAnimationFrame(draw); };
 
-  // The lines of text in a paragraph, top to bottom: where each one starts
-  // and ends, and the height its underline runs at, measured from the
-  // paragraph's top left corner.
-  const linesOf = (anchor) => {
-    const box = anchor.getBoundingClientRect();
-    const range = document.createRange();
+  // Where a paragraph's underline ends: the end of its last line of text,
+  // measured from the paragraph's top left corner.
+  const tailOf = (anchor) => {
     const texts = document.createTreeWalker(anchor, NodeFilter.SHOW_TEXT);
-    const lines = [];
+    let last = null;
     for (let node = texts.nextNode(); node; node = texts.nextNode()) {
-      if (!node.data.trim()) continue;
-      range.selectNodeContents(node);
-      for (const { left, right, top, bottom } of range.getClientRects()) {
-        if (right - left < 1) continue;
-        // Pieces of text that overlap in height are on the same line.
-        const line = lines.find((other) => Math.min(bottom, other.bottom) - Math.max(top, other.top)
-          > Math.min(bottom - top, other.bottom - other.top) / 2);
-        if (line) {
-          line.left = Math.min(line.left, left);
-          line.right = Math.max(line.right, right);
-          line.top = Math.min(line.top, top);
-          line.bottom = Math.max(line.bottom, bottom);
-        } else {
-          lines.push({ left, right, top, bottom });
-        }
-      }
+      if (node.data.trim()) last = node;
     }
-    if (lines.length === 0) lines.push(box);
-    // An underline runs a little under the letters.
-    return lines
-      .sort((one, other) => one.bottom - other.bottom)
-      .map((line) => ({ left: line.left - box.left, right: line.right - box.left, y: line.bottom - box.top + 2.5 }));
+    const box = anchor.getBoundingClientRect();
+    if (!last) return { x: box.width, y: box.height };
+    const range = document.createRange();
+    range.selectNodeContents(last);
+    const end = [...range.getClientRects()].at(-1) || box;
+    // The underline runs a little under the letters.
+    return { x: end.right - box.left, y: end.bottom - box.top + 2 };
   };
 
   // Every figure is held in the middle of the screen, whatever its height.
-  // The underlines of its paragraph stay where they are on the page, so they
-  // are drawn here, once: all but the last, which the line to the figure
-  // goes on from (see `draw`).
   const arrange = () => {
     if (!beside) return;
     const view = window.innerHeight;
-    const box = container.getBoundingClientRect();
     for (const item of items) {
       item.card.style.top = `${Math.max(16, (view - item.card.offsetHeight) / 2)}px`;
-      const at = item.anchor.getBoundingClientRect();
-      const lines = linesOf(item.anchor).map((line) => ({
-        left: at.left - box.left + line.left,
-        right: at.left - box.left + line.right,
-        y: at.top - box.top + line.y,
-      }));
-      item.line = lines.pop();
-      item.top = lines[0]?.y ?? item.line.y;
-      item.under = '';
-      item.longest = 0;
-      lines.forEach(({ left, right, y }, index) => {
-        const points = [];
-        for (let x = left; x < right; x += STEP) points.push([x, y]);
-        points.push([right, y]);
-        const pen = penned(points, (along) => SWAY * drift(along, item.seed + 2 * index + 2));
-        item.under += pen.d;
-        item.longest = Math.max(item.longest, pen.length);
-      });
+      item.tail = tailOf(item.anchor);
     }
     redraw();
   };
@@ -695,17 +591,14 @@ function mountVisuals(container) {
       links.setAttribute('aria-hidden', 'true');
       for (const item of items) {
         item.anchor = anchorOf(item.element);
+        item.anchor.classList.add('viz-anchor');
         item.last = lastAbout(item.element) || item.anchor;
-        item.seed = 1 + 1.7 * links.childElementCount;
         item.link = document.createElementNS(SVG, 'g');
         item.link.setAttribute('class', 'viz-link');
-        // The line is seen through a mask, a solid copy of itself that is
-        // drawn from its start to its end like a pen stroke (site.css).
-        const id = `viz-pen-${masks += 1}`;
-        item.link.innerHTML = `<mask id="${id}" maskUnits="userSpaceOnUse"><path class="viz-pen"/></mask>`
-          + `<path class="viz-stroke" mask="url(#${id})"/><path class="viz-arrow"/>`;
-        [item.cover, item.stroke, item.arrow] = item.link.children;
-        item.pen = item.cover.firstChild;
+        const line = document.createElementNS(SVG, 'path');
+        const end = document.createElementNS(SVG, 'circle');
+        end.setAttribute('r', '3');
+        item.link.append(line, end);
         links.append(item.link);
       }
       container.append(links);
@@ -722,6 +615,7 @@ function mountVisuals(container) {
       frame = 0;
       links.remove();
       for (const item of items) {
+        item.anchor.classList.remove('viz-anchor', 'viz-anchor-on');
         item.card.style.top = '';
       }
     }
