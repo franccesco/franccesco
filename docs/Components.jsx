@@ -16,7 +16,7 @@ const ME = {
 };
 
 const THEMES = ['dark', 'light', 'cream'];
-const TOPICS = ['data', 'python', 'ruby', 'web', 'tools'];
+const TOPICS = ['ai', 'data', 'python', 'ruby', 'web', 'tools'];
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 

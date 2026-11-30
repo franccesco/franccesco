@@ -1,5 +1,14 @@
 [
   {
+    "slug": "i-thought-i-was-building-a-slack-bot",
+    "title": "I Thought I Was Building a Slack Bot",
+    "date": "2026-11-29",
+    "description": "What I thought was going to be just a Slack bot turned out to be six architectures and 1,300 commits. These are the lessons I learned about building AI agents, from people's expectations to how budget shapes every PR.",
+    "topic": "ai",
+    "icon": "chat",
+    "minutes": 8
+  },
+  {
     "slug": "why-data-should-be-the-backbone-of-your-companys-culture",
     "title": "Why Data Should Be the Backbone of Your Company's Culture",
     "date": "2025-04-01",
