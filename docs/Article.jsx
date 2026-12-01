@@ -16,11 +16,10 @@ const ENOUGH = 3;
 // A heading is the current one once it has scrolled above this line.
 const CURRENT_LINE = 140;
 
-// From these widths the margin on the left has room for the contents, so they
-// stay beside the essay. An essay with figures gives its right margin to them
-// and moves left to make room (site.css), so it needs a wider screen.
+// From this width the margin on the left has room for the contents, so they
+// stay beside the essay. While a figure is open the essay moves into that
+// margin and the contents step aside (site.css, "Figures beside the text").
 const ROOM = '(min-width: 1140px)';
-const ROOM_WITH_FIGURES = '(min-width: 1420px)';
 
 const media = (query) => (typeof window.matchMedia === 'function' ? window.matchMedia(query) : null);
 
@@ -100,7 +99,7 @@ function Article({ slug, articles, latest = false }) {
   const meta = articles[index];
 
   const contents = useMemo(() => outline(html), [html]);
-  const beside = useMedia(meta?.figures ? ROOM_WITH_FIGURES : ROOM);
+  const beside = useMedia(ROOM);
   const listed = contents.length >= ENOUGH;
 
   // The component is keyed by slug, so this runs once per essay.
