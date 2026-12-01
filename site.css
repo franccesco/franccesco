@@ -284,6 +284,70 @@ main { flex: 1; }
 .post-dek { margin-top: 18px; color: var(--fg-muted); font-size: 1.16rem; line-height: 1.55; text-wrap: pretty; }
 .post-wait { min-height: 100vh; }
 
+/* The contents of an article. Without room beside the column they are one
+   line above the text, which opens into the list of headings. */
+.post-main { position: relative; }
+.toc { margin-bottom: 32px; border-top: 1px solid var(--divider); border-bottom: 1px solid var(--divider); }
+.toc-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 0;
+  padding: 13px 0;
+  transition: color var(--dur) var(--ease);
+}
+.toc-toggle:hover { color: var(--fg); }
+.toc-toggle .icon { transition: transform var(--dur) var(--ease); }
+.toc-toggle[aria-expanded="true"] .icon { transform: rotate(180deg); }
+.toc-list { margin-bottom: 18px; border-left: 1px solid var(--divider); list-style: none; }
+.toc-list button {
+  display: block;
+  width: 100%;
+  margin-left: -1px;
+  padding: 5px 0 5px 14px;
+  border-left: 1px solid transparent;
+  border-radius: 0;
+  color: var(--fg-muted);
+  font-size: 14.5px;
+  line-height: 1.4;
+  text-align: left;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+/* A long heading is cut at three lines. */
+.toc-list span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.toc-list .sub button { padding-left: 28px; color: var(--fg-subtle); }
+.toc-list button:hover, .toc-list button[aria-current] { color: var(--fg); }
+.toc-list button[aria-current] { border-left-color: var(--accent); }
+
+/* With room (Article.jsx decides), the contents sit in the margin on the left
+   of the column and stay on screen for as long as the text does. The figures
+   of an essay have the margin on the right, so the two never meet. */
+:root {
+  --toc: 208px;         /* width of the contents */
+  --toc-gap: 44px;      /* between the contents and the column */
+  --toc-edge: 24px;     /* between the contents and the edge of the screen */
+}
+.toc-beside {
+  position: absolute;
+  top: 0;
+  right: calc(100% + var(--toc-gap));
+  bottom: 0;
+  /* Never wider than the margin, which an essay with figures narrows. */
+  width: min(var(--toc), 50vw - var(--measure) / 2 - var(--toc-shift, 0px) - var(--toc-gap) - var(--toc-edge));
+  margin: 0;
+  border: 0;
+}
+.toc-beside .toc-in {
+  position: sticky;
+  top: 40px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.toc-beside .toc-list { margin: 0; }
+.toc-beside .toc-list button { font-size: 13px; }
+
 /* What to read next, under an article. */
 .more { margin-top: 88px; }
 .more-all {
@@ -889,7 +953,7 @@ main { flex: 1; }
   --beside-shift: max(0px, var(--beside) + var(--beside-gap) + var(--beside-edge) - (100vw - var(--measure)) / 2);
 }
 @media (min-width: 1180px) {
-  .wrap-beside { position: relative; left: calc(-1 * var(--beside-shift)); }
+  .wrap-beside { position: relative; left: calc(-1 * var(--beside-shift)); --toc-shift: var(--beside-shift); }
 }
 
 .railed { position: relative; }
@@ -1037,6 +1101,8 @@ main { flex: 1; }
   .mast-nav a { padding: 12px 10px; }
   .links { gap: 0 22px; }
   .links a { min-height: 44px; }
+  .toc-toggle, .toc-list button { min-height: 44px; }
+  .toc-list button { display: flex; align-items: center; }
   .topics { gap: 10px 8px; }
   .topics a, .post-meta a, .foot a, .more-all { position: relative; }
   .topics a::after, .post-meta a::after, .foot a::after, .more-all::after {
@@ -1056,5 +1122,5 @@ main { flex: 1; }
 }
 
 @media print {
-  .mast-nav, .more, .foot, .viz-replay, .viz-links { display: none; }
+  .mast-nav, .toc, .more, .foot, .viz-replay, .viz-links { display: none; }
 }
