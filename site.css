@@ -795,7 +795,65 @@ main { flex: 1; }
 .vz-log em { display: block; color: var(--fg-subtle); font-size: 11px; font-style: normal; }
 .vz-log .miss em { color: var(--accent); }
 
+/* Three jobs side by side, and the one role that is left of them. */
+.vz-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.vz-role {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--r-2);
+  background: var(--bg);
+  line-height: 1.35;
+}
+/* The craft is there from the start, and is struck out when its time comes. */
+.viz-stage .vz-craft[data-at] {
+  opacity: 1;
+  transform: none;
+  font-size: 11px;
+  text-decoration: line-through transparent;
+  transition: color 360ms var(--ease), text-decoration-color 360ms var(--ease);
+}
+.viz-stage .vz-craft.on { color: var(--fg-subtle); text-decoration-color: currentColor; }
+.vz-took { margin: 9px 0; color: var(--fg-subtle); font-size: 11px; text-align: center; }
+.vz-left { padding: 10px 12px; border: 1px solid var(--accent); border-radius: var(--r-2); background: var(--accent-soft); text-align: center; }
+.viz-stage .vz-left b { color: var(--accent); }
+.viz-stage .vz-left small { margin-top: 2px; color: var(--fg-muted); }
+
+/* One question asked three times: a bar for each answer, and the part of it
+   that should not be there. */
+.vz-ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: baseline; padding: 10px 0; }
+.vz-ask + .vz-ask { border-top: 1px solid var(--divider); }
+.vz-ask .vz-sum, .vz-ask small { grid-column: 1 / -1; }
+.vz-ask .vz-sum { order: 3; }
+.vz-ask small { order: 4; }
+.vz-sum { display: flex; gap: 2px; height: 12px; border-radius: var(--r-1); background: var(--bg-sunk); }
+.vz-sum i { flex: 0 0 var(--w); border-radius: var(--r-1); background: var(--fg-subtle); transition: flex-basis 700ms var(--ease), opacity 400ms var(--ease); }
+.vz-sum .extra { background: var(--accent); }
+.defined .vz-sum .extra { flex-basis: 0; opacity: 0; }
+.vz-key.plain { background: var(--fg-subtle); }
+.viz-stage .if-defined, .viz-stage.defined .if-loose { display: none; }
+.viz-stage.defined .if-defined { display: block; }
+
+/* What a skill holds: the part anyone could write, and the part only its
+   author could. */
+.viz-stage .vz-part { margin-bottom: 6px; font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.viz-stage .vz-layers + .vz-part { margin-top: 16px; }
+.viz-stage .vz-part.mine { color: var(--accent); }
+.vz-skill .vz-layer { grid-template-columns: 18ch minmax(0, 1fr); }
+.vz-skill .mine .vz-layer { border-left: 2px solid var(--accent); }
+
+/* Two runs of the same checks, and the line added to the skill in between. */
+.vz-run { display: flex; align-items: baseline; gap: 10px; margin-bottom: 7px; }
+.vz-checks { margin-top: 0; }
+.vz-checks > div { grid-template-columns: 2ch minmax(0, 1fr); gap: 8px; }
+.vz-checks span:first-child { color: var(--fg); }
+.vz-checks .miss span:first-child { color: var(--accent); }
+.vz-patch { margin: 14px 0; padding: 8px 10px; border: 1px dashed var(--accent); border-radius: var(--r-2); background: var(--accent-soft); color: var(--fg); }
+
 @container viz (max-width: 600px) {
+  .vz-skill .vz-layer { grid-template-columns: minmax(0, 1fr); }
   .viz-stage { padding: 16px 12px 14px; }
   .vz-cols { grid-template-columns: 1fr; }
   .vz-cost { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
