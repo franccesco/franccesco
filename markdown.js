@@ -58,11 +58,12 @@ async function render(markdown) {
 }
 
 // Highlight one code block per task so a long article never blocks input.
+// The first one waits a task too: this is called before the article is painted.
 async function highlight(container) {
   for (const block of container.querySelectorAll('pre code[class*="language-"]')) {
+    await nextTask();
     if (!container.isConnected) return;
     Prism.highlightElement(block);
-    await nextTask();
   }
 }
 
@@ -86,7 +87,8 @@ function playInView(container) {
   return () => observer.disconnect();
 }
 
-// Run once the rendered article is in the DOM. Returns a cleanup function.
+// Run once the rendered article is in the DOM, before it is painted, so the
+// figures are drawn in their places from the first frame. Returns a cleanup function.
 function enhance(container) {
   highlight(container);
   const stopClips = playInView(container);
