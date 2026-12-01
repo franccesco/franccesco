@@ -206,6 +206,23 @@ const arch = {
   },
 };
 
+// A figure with a switch in it. The figure starts with the switch off, and
+// flips it by itself after `wait` milliseconds unless the reader gets to it
+// first. `name` is the class the stage carries while the switch is on.
+const switched = (name, wait) => (stage, { animate }) => {
+  const input = stage.querySelector('input');
+  const set = (on) => {
+    input.checked = on;
+    stage.classList.toggle(name, on);
+  };
+  input.onchange = () => set(input.checked);
+  set(false);
+  if (!animate) return () => {};
+  const timer = setTimeout(() => set(true), wait);
+  input.addEventListener('pointerdown', () => clearTimeout(timer), { once: true });
+  return () => clearTimeout(timer);
+};
+
 // Three turns of one conversation. Each turn re-reads everything before it.
 const turn = (n, talk) => `
   <div class="vz-turn${n === 1 ? ' first' : ''}" data-at="${300 + (n - 1) * 900}">
@@ -225,19 +242,7 @@ const cache = {
     <div class="vz-legend" data-at="3000"><span><i class="vz-key cached"></i>read from the cache, cheap</span><span><i class="vz-key fresh"></i>read fresh, full price</span></div>
     <div class="vz-stats" data-at="3000"><span class="if-ok">Only the new message is read at full price.</span><span class="if-broken">Nothing matches the cache any more. Every turn pays full price for everything.</span></div>`,
   // Shows the healthy cache first, then flips the switch to break it.
-  run(stage, { animate }) {
-    const input = stage.querySelector('input');
-    const set = (broken) => {
-      input.checked = broken;
-      stage.classList.toggle('broken', broken);
-    };
-    input.onchange = () => set(input.checked);
-    set(false);
-    if (!animate) return () => {};
-    const timer = setTimeout(() => set(true), 5200);
-    input.addEventListener('pointerdown', () => clearTimeout(timer), { once: true });
-    return () => clearTimeout(timer);
-  },
+  run: switched('broken', 5200),
 };
 
 // The layers of context, and a conversation that keeps growing under them.
@@ -327,7 +332,93 @@ const trace = {
     <div class="vz-stats" data-at="6000">A correct answer, and no error anywhere. Half of the passes were stumbles, and all four were billed.</div>`,
 };
 
-const FIGURES = { loop, wait, transport, context, shared, room, tools, trace, price, arch, cache };
+// Three jobs that were split by craft, and the one role that is left of them.
+const crafts = [['analyst', 'SQL, dashboards'], ['ML engineer', 'training models'], ['data engineer', 'pipelines']];
+
+const flat = {
+  title: 'what sets a job apart',
+  html: `
+    <div class="vz-three">
+      ${crafts.map(([name, craft], n) => `<span class="vz-role" data-at="${300 + n * 300}"><b>${name}</b><span class="vz-craft" data-at="${2300 + n * 350}">${craft}</span></span>`).join('')}
+    </div>
+    <div class="vz-took" data-at="3500">↓ the AI can do all three</div>
+    <div class="vz-left" data-at="4500"><b>one broader role</b><small>knows what the numbers mean here, steers the AI, checks the answer</small></div>
+    <div class="vz-stats" data-at="5600">The craft used to set these jobs apart. Now it’s what each person knows about the business.</div>`,
+};
+
+// One question asked by three teams. `extra` is the part of an answer that
+// the company's own definition leaves out. The bars share a scale of $480k.
+const SCALE = 480;
+const answers = [
+  ['finance', 0, 'left out trials and paused accounts'],
+  ['leadership', 40, 'counted trial accounts'],
+  ['sales', 70, 'counted trials and paused accounts'],
+];
+const share = (thousands) => `${((thousands / SCALE) * 100).toFixed(1)}%`;
+
+const mrr = {
+  title: '“what was our MRR last month?”',
+  html: `
+    <label class="vz-switch"><input type="checkbox"><span>MRR is written down once, in a skill every AI loads</span></label>
+    ${answers.map(([team, extra, how], n) => `
+      <div class="vz-ask" data-at="${300 + n * 700}">
+        <span class="vz-ask-name"><b>${team}</b></span>
+        <span class="vz-sum"><i style="--w:${share(400)}"></i>${extra ? `<i class="extra" style="--w:${share(extra)}"></i>` : ''}</span>
+        <span class="vz-ask-value"><b class="if-loose">$${400 + extra}k</b><b class="if-defined">$400k</b></span>
+        <small class="if-loose">${how}</small><small class="if-defined">the written definition</small>
+      </div>`).join('')}
+    <div class="vz-legend" data-at="2400"><span><i class="vz-key plain"></i>MRR the way the company defines it</span><span><i class="vz-key fresh"></i>accounts that should have been left out</span></div>
+    <div class="vz-stats" data-at="2400"><span class="if-loose">Three answers, and nothing looks wrong with any of them.</span><span class="if-defined">The same number, whoever asks.</span></div>`,
+  // Shows the three answers first, then writes the definition down.
+  run: switched('defined', 5000),
+};
+
+// What a skill for one metric holds: a part a query could give you, and a
+// part that only comes from having been there.
+const lived = [
+  ['what stays out', 'trials, paused accounts, our own test accounts'],
+  ['the history', 'the pricing change, and what it did to old plans'],
+  ['the agenda', 'what the company wants to grow this year'],
+  ['the hidden agenda', 'what the number is really used for'],
+];
+
+const skill = {
+  title: 'inside the MRR skill',
+  html: `
+    <small class="vz-part" data-at="300">anyone can write this</small>
+    <div class="vz-layers">
+      <div class="vz-layer" data-at="300"><b>the formula</b><span>active subscriptions, added up per month</span></div>
+    </div>
+    <small class="vz-part mine" data-at="1300">only someone who was there can write this</small>
+    <div class="vz-layers mine">
+      ${lived.map(([name, note], n) => `<div class="vz-layer" data-at="${1700 + n * 500}"><b>${name}</b><span>${note}</span></div>`).join('')}
+    </div>
+    <div class="vz-stats" data-at="4100">One line of formula, and four of things you only know by working there.</div>`,
+};
+
+// Two runs of the same questions, with the skill fixed in between.
+const check = (at, text, note = '', miss = false) => `
+  <div${miss ? ' class="miss"' : ''} data-at="${at}"><span>${miss ? '✗' : '✓'}</span><span>${text}${note && `<em>${note}</em>`}</span></div>`;
+
+const evals = {
+  title: 'running the evals',
+  html: `
+    <div class="vz-run" data-at="200"><b>run 1</b><small>the skill as I first wrote it</small></div>
+    <div class="vz-log vz-checks">
+      ${check(700, 'MRR for October', '$400k, the number I signed off on')}
+      ${check(1400, 'MRR by plan adds up to the total')}
+      ${check(2100, 'MRR when customers pause', 'got $430k, expected $400k', true)}
+    </div>
+    <div class="vz-patch" data-at="3300"><small>added to the skill</small>+ paused accounts are not MRR</div>
+    <div class="vz-run" data-at="4500"><b>run 2</b><small>after the fix</small></div>
+    <div class="vz-log vz-checks">
+      ${check(5000, 'the same three questions')}
+      ${check(5700, 'a new one, from a question finance asked')}
+    </div>
+    <div class="vz-stats" data-at="6600">The miss was something I knew and never wrote down.</div>`,
+};
+
+const FIGURES = { loop, wait, transport, context, shared, room, tools, trace, price, arch, cache, flat, mrr, skill, evals };
 
 // ---- Playing a figure ----------------------------------------------------
 
