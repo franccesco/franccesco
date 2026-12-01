@@ -5,8 +5,7 @@
     "date": "2026-12-01",
     "description": "AI can build the pipelines, the models and the dashboards, so data roles are flattening. What's left is knowing what the numbers mean in your company, writing that down for the AI, and building evals to prove it gets them right.",
     "topic": "ai",
-    "minutes": 5,
-    "figures": true
+    "minutes": 5
   },
   {
     "slug": "i-thought-i-was-building-a-slack-bot",
@@ -14,8 +13,7 @@
     "date": "2026-11-29",
     "description": "What I thought was going to be just a Slack bot turned out to be six architectures and 1,300 commits. These are the lessons I learned about building AI agents, from people's expectations to how budget shapes every PR.",
     "topic": "ai",
-    "minutes": 14,
-    "figures": true
+    "minutes": 14
   },
   {
     "slug": "why-data-should-be-the-backbone-of-your-companys-culture",
