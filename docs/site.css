@@ -865,6 +865,9 @@ main { flex: 1; }
   transition: opacity 420ms var(--ease) 80ms, transform 520ms var(--ease) 80ms, visibility 0s;
 }
 
+/* While the boxes are being moved to the margin, they hide at once. */
+.railing .viz-card { transition: none; }
+
 /* The paragraph a figure belongs to is underlined while its figure is on
    stage, and a dotted line carries on from the end of the underline to the
    figure. */
