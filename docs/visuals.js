@@ -633,6 +633,10 @@ function mountVisuals(container) {
     items.forEach((item) => item.element.classList.remove('viz-on'));
 
     if (beside) {
+      // The boxes go to the margin unseen. `railing` holds their fade back
+      // while they do (site.css): without it every box would be seen there
+      // for a moment, one over the other, fading out.
+      container.classList.add('railing');
       links = document.createElementNS(SVG, 'svg');
       links.setAttribute('class', 'viz-links');
       links.setAttribute('aria-hidden', 'true');
@@ -655,6 +659,8 @@ function mountVisuals(container) {
       window.addEventListener('scroll', redraw, { passive: true });
       window.addEventListener('resize', arrange);
       arrange();
+      void container.offsetWidth;   // the boxes are hidden before their fade is given back
+      container.classList.remove('railing');
     } else {
       sizes.disconnect();
       window.removeEventListener('scroll', redraw);

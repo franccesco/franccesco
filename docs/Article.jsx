@@ -1,7 +1,7 @@
 // Article.jsx — one piece of writing, in a single column.
 // Loading, parsing, and highlighting live in content.js, which keeps what it has fetched.
 
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { formatDate, Row, writingHref } from './Components.jsx';
 import { enhance, loadArticle, ready } from './content.js';
 
@@ -35,8 +35,10 @@ function Article({ slug, articles, latest = false }) {
     return () => { cancelled = true; };
   }, []);
 
-  // After the markdown is in the DOM: highlight code, start the clips and figures.
-  useEffect(() => {
+  // Once the markdown is in the DOM: highlight code, start the clips and figures.
+  // This runs before the browser paints, so an essay never shows for a moment
+  // without its figures and then moves when they are drawn.
+  useLayoutEffect(() => {
     if (!html || !body.current) return undefined;
     return enhance(body.current);
   }, [html]);
