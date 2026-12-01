@@ -1,0 +1,1002 @@
+/* ============================================================
+   thatai.dev — tokens, layout, and components
+   Type: Instrument Serif (display) + Geist (body) + Geist Mono
+   (code and figures).
+   Self-hosted from pinned Fontsource packages at build time.
+   ============================================================ */
+
+@font-face {
+  font-family: 'Geist Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: optional;
+  src: url('assets/fonts/geist-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'Geist Mono Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: optional;
+  src: url('assets/fonts/geist-mono-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: optional;
+  src: url('assets/fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: optional;
+  src: url('assets/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
+}
+
+
+/* -------------------------------------------------
+   Themes — selected with <html data-theme="…">.
+   Two of them: dark, and light. With no saved choice,
+   index.html picks the one the device asks for.
+   ------------------------------------------------- */
+:root {
+  color-scheme: dark;
+  --bg:             #14110d;
+  --bg-elev:        #1c1812;
+  --bg-sunk:        #0f0d0a;
+  --fg:             #f0e9dc;
+  --fg-muted:       #a89e8c;
+  --fg-subtle:      #948a78;
+  --divider:        #2a2520;
+  --divider-strong: #3d3730;
+  --accent:         #d68252;
+  --accent-soft:    #3a2a20;
+  --selection:      #3a2a20;
+
+  --font-display: 'Instrument Serif', 'Iowan Old Style', 'Palatino', Georgia, serif;
+  --font-body:    'Geist Variable', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono:    'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --r-1: 2px;
+  --r-2: 4px;
+  --r-3: 8px;
+
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur: 200ms;
+
+  --measure: 660px;       /* width of the column everything sits in */
+  --gutter: clamp(20px, 5vw, 32px);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:             #ffffff;
+  --bg-elev:        #faf8f4;
+  --bg-sunk:        #f3f0ea;
+  --fg:             #1d1a17;
+  --fg-muted:       #5a554c;
+  --fg-subtle:      #756e63;
+  --divider:        #e8e3da;
+  --divider-strong: #cfc8ba;
+  --accent:         #b04a1f;
+  --accent-soft:    #f0d9c9;
+  --selection:      #f0d9c5;
+}
+
+/* -------------------------------------------------
+   Base
+   ------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection { background: var(--selection); color: var(--fg); }
+
+a { color: inherit; }
+h1, h2, h3, p, dl, dd, ol, ul { margin: 0; }
+ol, ul { padding: 0; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: var(--r-1); }
+
+.icon { display: block; flex: none; }
+
+/* Small uppercase heading above a group. */
+.label {
+  margin-bottom: 10px;
+  color: var(--fg-subtle);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.status { color: var(--fg-subtle); font-size: 14.5px; }
+.status a { text-underline-offset: 3px; }
+
+/* -------------------------------------------------
+   Layout — one centered column on every page.
+   ------------------------------------------------- */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  max-width: calc(var(--measure) + 2 * var(--gutter));
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+main { flex: 1; }
+
+/* -------------------------------------------------
+   Masthead — part of the page, so it scrolls away with it.
+   One row on most pages; the homepage adds contact and experience.
+   ------------------------------------------------- */
+.mast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 0;
+  margin-bottom: 36px;
+}
+
+.who { display: flex; align-items: center; gap: 12px; min-width: 0; text-decoration: none; }
+.who-photo {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--bg-sunk);
+  object-fit: cover;
+}
+.who-name { font-family: var(--font-display); font-size: 22px; line-height: 1.15; }
+
+.mast-nav { display: flex; flex: none; align-items: center; gap: 4px; margin-right: -8px; }
+.mast-nav a {
+  padding: 8px 10px;
+  color: var(--fg-muted);
+  font-size: 14.5px;
+  text-decoration: none;
+  transition: color var(--dur) var(--ease);
+}
+.mast-nav a:hover, .mast-nav a[aria-current] { color: var(--fg); }
+.theme {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--fg-muted);
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.theme:hover { background: var(--bg-sunk); color: var(--fg); }
+
+/* The homepage: the photo beside the name and role, then contact and experience. */
+.mast-full {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'photo name nav'
+    'photo role nav'
+    'more  more more';
+  gap: 0 16px;
+  padding: 40px 0 36px;
+  margin-bottom: 44px;
+  border-bottom: 1px solid var(--divider);
+}
+.mast-full .who-photo { grid-area: photo; align-self: center; width: 64px; height: 64px; }
+.mast-full .who-name { grid-area: name; align-self: end; font-size: 32px; letter-spacing: -0.01em; }
+.who-role { grid-area: role; margin-top: 3px; color: var(--fg-muted); font-size: 14.5px; line-height: 1.4; }
+.mast-full .mast-nav { grid-area: nav; align-self: center; }
+
+.mast-more {
+  display: grid;
+  grid-area: more;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 28px 32px;
+  margin-top: 30px;
+}
+
+.links, .jobs { display: grid; list-style: none; }
+.links { gap: 7px; }
+.links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--fg-muted);
+  font-size: 14.5px;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: color var(--dur) var(--ease);
+}
+.links a:hover { color: var(--accent); }
+/* A narrow screen names the networks instead of spelling out their addresses. */
+.link-short { display: none; }
+
+.jobs { gap: 14px; }
+.job { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; font-size: 14.5px; line-height: 1.5; }
+.job-role { font-weight: 500; }
+.job-where { color: var(--fg-muted); font-weight: 400; }
+.job-where::before { content: '· '; }
+.job-when { order: 1; color: var(--fg-subtle); font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.job-note { order: 2; grid-column: 1 / -1; color: var(--fg-muted); font-size: 14px; text-wrap: pretty; }
+
+/* As the homepage masthead leaves the screen it fades, where the browser can
+   tie an animation to scrolling. Everywhere else it simply scrolls away. */
+@keyframes mast-out {
+  to { opacity: 0; transform: translateY(-12px); }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mast-full {
+      animation: mast-out linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 85%;
+    }
+  }
+}
+
+/* -------------------------------------------------
+   Article
+   ------------------------------------------------- */
+.post-head { margin-bottom: 40px; }
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  color: var(--fg-subtle);
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+.post-meta > * + *::before { content: '·'; margin: 0 9px; color: var(--divider-strong); }
+.post-latest, .post-meta a { font-size: 12px; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; }
+.post-latest { color: var(--accent); }
+.post-meta a { position: relative; text-decoration: none; transition: color var(--dur) var(--ease); }
+.post-meta a:hover { color: var(--accent); }
+
+.post-title {
+  margin-top: 14px;
+  font-family: var(--font-display);
+  font-size: clamp(2.35rem, 8vw, 3.6rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.018em;
+  text-wrap: balance;
+}
+.post-dek { margin-top: 18px; color: var(--fg-muted); font-size: 1.16rem; line-height: 1.55; text-wrap: pretty; }
+.post-wait { min-height: 100vh; }
+
+/* What to read next, under an article. */
+.more { margin-top: 88px; }
+.more-all {
+  display: inline-flex;
+  gap: 6px;
+  margin-top: 20px;
+  color: var(--fg-muted);
+  font-size: 14.5px;
+  text-decoration: none;
+  transition: color var(--dur) var(--ease);
+}
+.more-all:hover { color: var(--accent); }
+
+/* -------------------------------------------------
+   Lists of articles
+   ------------------------------------------------- */
+.rows { border-top: 1px solid var(--divider); }
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 24px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--divider);
+  text-decoration: none;
+}
+.row-title {
+  font-family: var(--font-display);
+  font-size: 21px;
+  line-height: 1.25;
+  transition: color var(--dur) var(--ease);
+}
+.row:hover .row-title { color: var(--accent); }
+.row-meta {
+  display: flex;
+  gap: 14px;
+  color: var(--fg-subtle);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.row-meta span:last-child { min-width: 6ch; text-align: right; }
+
+/* The list of everything, with a row of topics to narrow it. */
+.topics { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+.topics a {
+  padding: 5px 13px;
+  border: 1px solid var(--divider-strong);
+  border-radius: 999px;
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.topics a:hover { border-color: var(--fg-muted); color: var(--fg); }
+.topics a[aria-current] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+.year, .archive > .status { margin-top: 40px; }
+
+/* -------------------------------------------------
+   Footer
+   ------------------------------------------------- */
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  margin-top: 96px;
+  padding: 24px 0 44px;
+  border-top: 1px solid var(--divider);
+  color: var(--fg-subtle);
+  font-size: 13.5px;
+}
+.foot-links { display: flex; gap: 20px; }
+.foot a { position: relative; text-decoration: none; transition: color var(--dur) var(--ease); }
+.foot a:hover { color: var(--accent); }
+
+/* Markdown output. */
+.article-body {
+  font-size: 18px;
+  line-height: 1.7;
+  overflow-wrap: break-word;   /* long URLs and inline code wrap instead of widening the page */
+  text-wrap: pretty;
+}
+.article-body > * + * { margin-top: 1.1em; }
+.article-body > :first-child { margin-top: 0; }
+.article-body h2,
+.article-body h3,
+.article-body h4 {
+  margin-top: 1.8em;
+  margin-bottom: 0.4em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  scroll-margin-top: 32px;
+}
+.article-body h2 {
+  margin-top: 1.5em;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+}
+.article-body h3 { font-size: 1.2rem; }
+.article-body h4 { font-size: 1.05rem; }
+.article-body a {
+  text-decoration: underline;
+  text-decoration-color: var(--divider-strong);
+  text-underline-offset: 3px;
+}
+.article-body a:hover { text-decoration-color: var(--accent); }
+.article-body strong { font-weight: 600; }
+.article-body ul,
+.article-body ol { margin-bottom: 0; padding-left: 1.4em; }
+.article-body li + li { margin-top: 0.35em; }
+.article-body blockquote {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 4px 0 4px 18px;
+  border-left: 2px solid var(--accent);
+  color: var(--fg-muted);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-style: italic;
+  line-height: 1.45;
+}
+.article-body img,
+.article-body video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+  border: 1px solid var(--divider);
+  border-radius: var(--r-3);
+  background: var(--bg-elev);
+}
+.article-body code {
+  padding: 1px 5px;
+  background: var(--bg-sunk);
+  border-radius: var(--r-2);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+.article-body pre {
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: var(--bg-sunk);
+  border: 1px solid var(--divider);
+  border-radius: var(--r-3);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  line-height: 1.55;
+}
+.article-body pre code { padding: 0; background: none; border-radius: 0; font-size: 1em; }
+.article-body hr { margin: 2em 0; border: 0; border-top: 1px solid var(--divider); }
+.article-body table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+.article-body th,
+.article-body td { padding: 8px 10px; border-bottom: 1px solid var(--divider); text-align: left; }
+.article-body th { color: var(--fg-muted); font-weight: 500; }
+
+/* -------------------------------------------------
+   Essay figures (visuals.js) — a framed box that plays when the reader gets
+   to it. Anything with data-at starts hidden and is shown when it gets the
+   class "on". The box is laid out by its own width, not the screen's, so it
+   looks the same in a phone's column and in the margin of a wide screen.
+   ------------------------------------------------- */
+.article-body figure[data-viz] { margin: 1.8em 0; }
+.viz-card {
+  container: viz / inline-size;
+  border: 1px solid var(--divider);
+  border-radius: var(--r-3);
+  background: var(--bg-elev);
+  overflow: hidden;
+}
+/* The title row: the figure's name, and the replay button. */
+.viz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 34px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--divider);
+  color: var(--fg-subtle);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.viz-name { display: flex; align-items: center; gap: 8px; transition: color var(--dur) var(--ease); }
+.viz-name::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+/* The figure in the middle of the screen. */
+.viz-on .viz-name { color: var(--accent); }
+.viz-replay {
+  position: relative;
+  flex: none;
+  white-space: nowrap;
+  color: var(--fg-subtle);
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  transition: color var(--dur) var(--ease);
+}
+.viz-replay::before { content: '↻ '; }
+.viz-replay:hover { color: var(--accent); }
+.viz figcaption {
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--divider);
+  color: var(--fg-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.viz-stage {
+  padding: 18px 16px 16px;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.viz-stage b { color: var(--fg); font-weight: 500; }
+.viz-stage small { display: block; color: var(--fg-subtle); font-size: 11px; }
+.viz-stage i { font-style: normal; }
+.viz-stage [data-at] {
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 360ms var(--ease), transform 360ms var(--ease);
+}
+.viz-stage [data-at].on { opacity: 1; transform: none; }
+.vz-stats { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--divider-strong); color: var(--fg); }
+.vz-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 14px; font-size: 11px; }
+.vz-legend span { display: inline-flex; align-items: center; gap: 7px; }
+
+/* The agent loop: the parts, and a log that lights them up in turn. */
+.vz-nodes, .vz-group { display: flex; align-items: center; gap: 10px; }
+.vz-nodes { flex-wrap: wrap; }
+.vz-group {
+  position: relative;
+  padding: 20px 10px 10px;
+  border: 1px dashed var(--divider-strong);
+  border-radius: var(--r-3);
+}
+.viz-stage .vz-group-name { position: absolute; top: 3px; left: 10px; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; }
+.vz-node {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--r-2);
+  background: var(--bg);
+  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.vz-arrow, .vz-down { color: var(--fg-subtle); }
+[data-active="slack"] [data-n="slack"].vz-node,
+[data-active="model"] [data-n="model"].vz-node,
+[data-active="tool"] [data-n="tool"].vz-node { border-color: var(--accent); background: var(--accent-soft); }
+.vz-log { display: grid; gap: 6px; margin-top: 16px; }
+.vz-log > div { display: grid; grid-template-columns: 9ch minmax(0, 1fr); gap: 12px; }
+.vz-log span:first-child { color: var(--accent); }
+.vz-log span:last-child { color: var(--fg); }
+
+/* Two chats on the same clock. */
+.vz-clock { margin-bottom: 12px; }
+.viz-stage .vz-clock b { color: var(--accent); font-variant-numeric: tabular-nums; }
+.vz-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.vz-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--divider);
+  border-radius: var(--r-2);
+  background: var(--bg);
+}
+.vz-chat-name { margin-bottom: 2px; color: var(--fg-subtle); font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; }
+.vz-msg {
+  max-width: 94%;
+  padding: 7px 10px;
+  border-radius: var(--r-3);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 13px;
+  line-height: 1.4;
+}
+.vz-msg.me { align-self: flex-end; background: var(--accent-soft); }
+.vz-msg.bot { align-self: flex-start; border: 1px solid var(--divider-strong); background: var(--bg-elev); }
+.vz-msg i { display: block; color: var(--accent); font-family: var(--font-mono); font-size: 10.5px; }
+
+/* Lanes over the length of a task, with a playhead crossing them. */
+.vz-axis { display: flex; justify-content: space-between; margin-left: calc(11ch + 12px); color: var(--fg-subtle); font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.vz-lanes { position: relative; display: grid; gap: 14px; margin-top: 8px; }
+.vz-lane { display: grid; grid-template-columns: 11ch minmax(0, 1fr); column-gap: 12px; align-items: end; }
+.vz-lane small { grid-column: 2; margin-top: 5px; }
+.vz-track { position: relative; height: 20px; border-bottom: 1px solid var(--divider-strong); }
+.vz-due { position: absolute; bottom: -1px; width: 1px; height: 7px; background: var(--fg-subtle); }
+.vz-dot {
+  position: absolute;
+  bottom: 5px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.viz-stage .vz-dot { transform: scale(0.2); }
+.viz-stage .vz-dot.on { transform: none; }
+.vz-dot.lost { background: none; color: var(--fg-muted); font-size: 15px; line-height: 10px; text-align: center; }
+.viz-stage .vz-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(11ch + 12px);
+  width: 1px;
+  background: var(--accent);
+  opacity: 0;
+  transform: none;
+  transition: none;
+}
+.viz-stage .vz-head.on { left: 100%; opacity: 0.55; transition: left 6000ms linear, opacity 200ms linear; }
+.vz-legend .vz-due, .vz-legend .vz-dot { position: static; flex: none; margin: 0; }
+
+/* A terminal that types its commands. */
+.vz-term {
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid var(--divider);
+  border-radius: var(--r-2);
+  background: var(--bg-sunk);
+  color: var(--fg);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+.viz-stage .vz-term b { color: var(--accent); font-weight: 400; }
+.vz-term .out { color: var(--fg-muted); }
+.vz-term .out.ok { color: var(--fg); }
+.vz-cmd { display: inline-block; width: 0; overflow: hidden; vertical-align: bottom; }
+.on > .vz-cmd { width: calc(var(--n) * 1ch); transition: width calc(var(--n) * 30ms) steps(var(--n)) 200ms; }
+
+/* How much there is to read before the first word. */
+.vz-meter + .vz-meter { margin-top: 20px; }
+.vz-meter-name { margin-bottom: 8px; color: var(--fg); }
+.vz-segs { display: flex; gap: 2px; height: 28px; border-radius: var(--r-1); background: var(--bg-sunk); }
+.vz-segs i { flex: 1; background: var(--accent); }
+.vz-segs.after i { flex: 0 0 3%; background: var(--fg); }
+.vz-seg-names { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: 11px; }
+.vz-meter-value { margin-top: 8px; }
+
+/* Bars that grow to their value. */
+.vz-cost { display: grid; grid-template-columns: 12ch minmax(0, 1fr) 16ch; gap: 12px; align-items: center; padding: 9px 0; }
+.vz-cost + .vz-cost { border-top: 1px solid var(--divider); }
+.vz-cost-value { text-align: right; }
+.vz-bar { height: 12px; border-radius: var(--r-1); background: var(--bg-sunk); overflow: hidden; }
+.vz-bar i { display: block; width: 0; height: 100%; background: var(--fg-subtle); transition: width 900ms var(--ease) 200ms; }
+.on > .vz-bar i { width: var(--w); }
+.vz-cost.best .vz-bar i { background: var(--accent); }
+.viz-stage .vz-cost.best b { color: var(--accent); }
+
+/* A stepper through small box diagrams. */
+.vz-steps { display: flex; gap: 6px; }
+.vz-steps button {
+  position: relative;
+  width: 32px;
+  height: 26px;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--r-2);
+  color: var(--fg-muted);
+  font: inherit;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.vz-steps button:hover { color: var(--fg); }
+.vz-steps button.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.vz-stage-name { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--fg); font-family: var(--font-body); font-size: 15px; font-weight: 600; }
+.viz-stage .vz-stage-name small { flex: none; font-family: var(--font-mono); font-weight: 400; }
+.vz-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 138px;
+  margin: 10px 0;
+  padding: 14px 8px;
+  border: 1px solid var(--divider);
+  border-radius: var(--r-2);
+  background: var(--bg);
+  opacity: 0;
+}
+.vz-diagram.in { opacity: 1; transition: opacity 420ms var(--ease); }
+.vz-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+.vz-box { padding: 6px 10px; border: 1px solid var(--divider-strong); border-radius: var(--r-2); background: var(--bg-elev); color: var(--fg); font-size: 12px; text-align: center; }
+.vz-box.who { border-style: dashed; background: none; color: var(--fg-muted); }
+.vz-box.wide { min-width: min(100%, 30ch); }
+.vz-box.hot { border-color: var(--accent); color: var(--accent); }
+.vz-box.skill { border-style: dotted; color: var(--fg-muted); }
+.vz-stage-note { min-height: 4.5em; color: var(--fg-muted); font-family: var(--font-body); font-size: 14px; }
+
+/* What each turn re-reads, and which part of it the cache covers. */
+.vz-switch {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 9px 11px;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--r-2);
+  color: var(--fg);
+  cursor: pointer;
+}
+.vz-switch input { flex: none; width: 15px; height: 15px; margin: 2px 0 0; accent-color: var(--accent); }
+.vz-turn { display: grid; grid-template-columns: 7ch minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 8px; }
+.vz-ctx { display: flex; gap: 2px; height: 26px; }
+.vz-ctx i {
+  display: flex;
+  flex: 0 0 var(--w);
+  align-items: center;
+  min-width: 0;
+  padding: 0 6px;
+  overflow: hidden;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 10.5px;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.vz-cache .vz-turn:not(.first) .pre { background: var(--bg-sunk); box-shadow: inset 0 0 0 1px var(--divider-strong); color: var(--fg-muted); }
+.vz-cache.broken .vz-turn:not(.first) .pre { background: var(--accent); box-shadow: none; color: var(--bg); }
+.vz-ctx em { display: none; margin-right: 4px; font-style: normal; }
+.broken .vz-ctx em { display: inline; }
+.vz-key { flex: none; width: 12px; height: 12px; }
+.vz-key.cached { background: var(--bg-sunk); box-shadow: inset 0 0 0 1px var(--divider-strong); }
+.vz-key.fresh { background: var(--accent); }
+.if-broken, .broken .if-ok { display: none; }
+.broken .if-broken { display: inline; color: var(--accent); }
+
+/* The layers of context, and a conversation that grows under them. */
+.vz-layers { display: grid; gap: 4px; }
+.vz-layer {
+  display: grid;
+  grid-template-columns: 14ch minmax(0, 1fr);
+  gap: 2px 12px;
+  align-items: baseline;
+  padding: 7px 10px;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--r-2);
+  background: var(--bg);
+}
+.vz-layer.talk { grid-template-columns: minmax(0, 1fr) auto; border-color: var(--accent); }
+.vz-layer.talk > span { color: var(--accent); font-variant-numeric: tabular-nums; }
+.vz-layer.talk .vz-bar { grid-column: 1 / -1; height: 8px; margin: 5px 0 2px; }
+.vz-layer.talk .vz-bar i { width: 4%; background: var(--accent); transition: width 240ms var(--ease); }
+.vz-layer.talk.on .vz-bar i { width: 100%; transition: width 4200ms linear; }
+.vz-context.fresh .vz-layer.talk .vz-bar i { width: 4%; transition: width 240ms var(--ease); }
+.vz-fresh {
+  position: relative;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--r-2);
+  color: var(--fg);
+  font: inherit;
+}
+.vz-fresh:hover { border-color: var(--accent); color: var(--accent); }
+.if-fresh, .fresh .if-long { display: none; }
+.fresh .if-fresh { display: inline; }
+
+/* Four conversations on one machine, then on one machine each. */
+.vz-host + .vz-host { margin-top: 22px; }
+.vz-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.vz-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 6px;
+  border: 1px dashed var(--divider-strong);
+  border-radius: var(--r-2);
+  color: var(--fg);
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+}
+.vz-chip.heavy { border-color: var(--accent); color: var(--accent); }
+.vz-machine {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 6px 0;
+  padding: 8px;
+  border: 1px solid var(--divider-strong);
+  border-radius: var(--r-2);
+  background: var(--bg);
+  transition: border-color var(--dur) var(--ease);
+}
+.vz-machine:has(.vz-oom.on) { border-color: var(--accent); }
+.vz-mem { display: flex; height: 10px; border-radius: var(--r-1); background: var(--bg-sunk); overflow: hidden; }
+.vz-mem i { flex: 0 0 var(--w); background: var(--fg-subtle); }
+.vz-mem i.heavy { background: var(--accent); }
+.viz-stage .vz-mem i[data-at] { transform: none; }
+.viz-stage .vz-oom { color: var(--accent); font-size: 11px; }
+.vz-fates { color: var(--fg); font-size: 11px; text-align: center; }
+.vz-fates .bad { color: var(--accent); }
+
+/* A chat next to the passes behind it. */
+.vz-chat .vz-log { margin-top: 0; }
+.vz-chat .vz-log > div { grid-template-columns: 7ch minmax(0, 1fr); gap: 8px; }
+.vz-log em { display: block; color: var(--fg-subtle); font-size: 11px; font-style: normal; }
+.vz-log .miss em { color: var(--accent); }
+
+@container viz (max-width: 600px) {
+  .viz-stage { padding: 16px 12px 14px; }
+  .vz-cols { grid-template-columns: 1fr; }
+  .vz-cost { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; }
+  .vz-cost .vz-bar { grid-column: 1 / -1; order: 3; }
+  .vz-axis { margin-left: 0; }
+  .vz-lane { grid-template-columns: minmax(0, 1fr); }
+  .vz-lane small { grid-column: 1; }
+  .viz-stage .vz-head { left: 0; }
+  .vz-layer { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (pointer: coarse) {
+  .viz-head { height: 44px; }
+  .viz-replay::after { content: ''; position: absolute; top: 50%; right: -8px; left: -8px; height: 44px; transform: translateY(-50%); }
+  .vz-steps button { width: 44px; height: 44px; }
+  .vz-switch { padding: 12px 11px; }
+  .vz-fresh { min-height: 44px; }
+}
+
+/* -------------------------------------------------
+   Figures beside the text — wide screens only (visuals.js turns it on).
+   The figures leave the column, so the text reads without a break, and the
+   margin on its right becomes a stage that shows one figure at a time. Each
+   one is tied to the paragraph before it: the paragraph is underlined, and a
+   dotted line runs from the underline to the figure while it is on stage.
+   ------------------------------------------------- */
+:root {
+  --beside-gap: clamp(52px, 5vw, 84px);   /* between the column and a figure */
+  --beside-edge: 32px;    /* between a figure and the edge of the screen */
+  --beside: clamp(340px, 29vw, 440px);
+  /* The column sits in the middle of the screen. Where the margin is too
+     narrow for a figure, the whole page moves left by what is missing. */
+  --beside-shift: max(0px, var(--beside) + var(--beside-gap) + var(--beside-edge) - (100vw - var(--measure)) / 2);
+}
+@media (min-width: 1180px) {
+  .wrap-beside { position: relative; left: calc(-1 * var(--beside-shift)); }
+}
+
+.railed { position: relative; }
+/* Every figure element becomes an unseen slot as tall as the essay, all in
+   the same place. The box inside is held in the middle of the screen
+   (visuals.js sets `top` from its height), and only the one on stage shows. */
+.article-body.railed figure[data-viz] {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(100% + var(--beside-gap));
+  width: var(--beside);
+  margin: 0;
+  pointer-events: none;
+}
+.railed .viz-card {
+  position: sticky;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(20px);
+  transition: opacity 320ms var(--ease), transform 420ms var(--ease), visibility 0s 320ms;
+}
+.railed .viz-on .viz-card {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 420ms var(--ease) 80ms, transform 520ms var(--ease) 80ms, visibility 0s;
+}
+
+/* While the boxes are being moved to the margin, they hide at once. */
+.railing .viz-card { transition: none; }
+
+/* The paragraph a figure belongs to is underlined while its figure is on
+   stage, and a dotted line carries on from the end of the underline to the
+   figure. */
+.railed .viz-anchor {
+  text-decoration: underline dotted transparent;
+  text-decoration-thickness: 1.5px;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 6px;
+  transition: text-decoration-color 420ms var(--ease);
+}
+.railed .viz-anchor-on { text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+
+/* The lines, drawn over the essay in its own coordinates. */
+.viz-links { position: absolute; top: 0; left: 0; width: 1px; height: 1px; margin: 0; overflow: visible; pointer-events: none; }
+.viz-link { opacity: 0; transition: opacity 240ms var(--ease); }
+.viz-link.on { opacity: 1; transition: none; }
+.viz-link path { fill: none; stroke-linecap: round; }
+.viz-line { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 0.1 6; }
+/* A line shoots out from its paragraph to the figure: it is seen through a
+   mask, a solid copy of itself that is drawn from start to end, quick at
+   first. --pen is its length. The dot lands when the line gets there. */
+.viz-pen { stroke: #fff; stroke-width: 8; stroke-dasharray: calc(var(--pen) * 1px); }
+.viz-link.on .viz-pen { animation: viz-reach 520ms cubic-bezier(0.25, 0.8, 0.25, 1) 60ms both; }
+.viz-link circle { fill: var(--accent); transform-box: fill-box; transform-origin: center; transform: scale(0); }
+.viz-link.on circle { transform: none; transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1) 400ms; }
+@keyframes viz-reach {
+  from { stroke-dashoffset: calc(var(--pen) * 1px); }
+  to { stroke-dashoffset: 0; }
+}
+
+/* PrismJS tokens, using only theme colors so they read in both themes. */
+.article-body .token.comment,
+.article-body .token.prolog,
+.article-body .token.doctype,
+.article-body .token.cdata { color: var(--fg-subtle); font-style: italic; }
+.article-body .token.punctuation { color: var(--fg-muted); }
+.article-body .token.property,
+.article-body .token.tag,
+.article-body .token.boolean,
+.article-body .token.number,
+.article-body .token.constant,
+.article-body .token.symbol,
+.article-body .token.deleted,
+.article-body .token.selector,
+.article-body .token.attr-name,
+.article-body .token.string,
+.article-body .token.char,
+.article-body .token.builtin,
+.article-body .token.inserted,
+.article-body .token.regex,
+.article-body .token.important { color: var(--accent); }
+.article-body .token.atrule,
+.article-body .token.attr-value,
+.article-body .token.keyword,
+.article-body .token.function,
+.article-body .token.class-name { font-weight: 600; }
+
+/* -------------------------------------------------
+   Narrow screens
+   ------------------------------------------------- */
+@media (max-width: 640px) {
+  .mast { margin-bottom: 18px; }
+  /* The role gets a line of its own under the photo and name. */
+  .mast-full {
+    grid-template-areas:
+      'photo name nav'
+      'role  role role'
+      'more  more more';
+    column-gap: 12px;
+    padding: 20px 0 26px;
+    margin-bottom: 30px;
+  }
+  .mast-full .who-photo { width: 44px; height: 44px; }
+  .mast-full .who-name { align-self: center; font-size: 26px; }
+  .who-role { margin-top: 12px; }
+
+  /* Contact and experience stack, and are cut to what fits above the article:
+     the links speak for themselves, and each job is a role, a company and its years. */
+  .mast-more { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+  .mast-more section:first-child .label, .job-note { display: none; }
+  .job-where { display: block; }
+  .job-where::before { content: none; }
+  /* The email address takes a line; the networks share the next one. */
+  .links { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  .links li:first-child { flex-basis: 100%; }
+  .links li:not(:first-child) .link-full { display: none; }
+  .links li:not(:first-child) .link-short { display: inline; }
+
+  .post-head { margin-bottom: 32px; }
+  .post-dek { font-size: 1.08rem; }
+  .article-body { font-size: 17px; }
+  /* A table wider than the screen scrolls sideways on its own. */
+  .article-body table { display: block; overflow-x: auto; }
+
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .row-meta span:last-child { min-width: 0; }
+  .more { margin-top: 64px; }
+  .foot { margin-top: 72px; }
+}
+
+@media (max-width: 360px) {
+  .mast-full .who-name { font-size: 22px; }
+}
+
+/* Touch screens: everything tappable is at least 44px tall. Small text
+   controls keep their size; an invisible box around each one takes the tap. */
+@media (pointer: coarse) {
+  .theme { width: 44px; height: 44px; }
+  .mast-nav a { padding: 12px 10px; }
+  .links { gap: 0 22px; }
+  .links a { min-height: 44px; }
+  .topics { gap: 10px 8px; }
+  .topics a, .post-meta a, .foot a, .more-all { position: relative; }
+  .topics a::after, .post-meta a::after, .foot a::after, .more-all::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -4px;
+    left: -4px;
+    height: 44px;
+    transform: translateY(-50%);
+  }
+  .post-meta a::after { left: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+@media print {
+  .mast-nav, .more, .foot, .viz-replay, .viz-links { display: none; }
+}
