@@ -1,5 +1,6 @@
 // Components.jsx — shared pieces for the site. All styling lives in site.css.
 
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { prefetch } from './content.js';
 
 // Identity — change once, used everywhere.
@@ -91,11 +92,61 @@ function ThemeToggle({ theme, setTheme }) {
   );
 }
 
+// Header art — a work in the public domain, one per article, drawn very faintly
+// behind the masthead. An article names its own under `art` in
+// articles/index.json, and the two files are assets/art/<slug>-{800,1600}.avif
+// (scripts/header-art.py makes them). `tone` says whether the picture's ground
+// is light, like a print on paper, or dark, like an aquatint: the page shows
+// it as it is where that matches the theme and as its negative where it does
+// not, so the ground always melts into the page (site.css, "Header art").
+// `focus` is the part to keep in view where the picture is cropped.
+const artSrc = (slug, width) => `assets/art/${slug}-${width}.avif`;
+
+// A phone gets the small file whatever its pixel density: the picture is too
+// faint to need more.
+const smallScreen = () => typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 720px)').matches;
+
+// The picture is painted on a canvas, not shown as an <img>. It is decoration
+// that arrives after the text, and a canvas keeps it out of the browser's
+// "largest contentful paint", which stays the measure of when the text is up.
+function Art({ slug, art }) {
+  const canvas = useRef(null);
+  // '' while the picture loads, 'in' once it has, and 'in now' when it was
+  // already here, so a picture seen before is not faded in again.
+  const [state, setState] = useState('');
+  useLayoutEffect(() => {
+    const image = new Image();
+    const paint = (next) => {
+      if (!canvas.current) return;
+      canvas.current.width = image.naturalWidth;
+      canvas.current.height = image.naturalHeight;
+      canvas.current.getContext('2d').drawImage(image, 0, 0);
+      setState(next);
+    };
+    image.fetchPriority = 'low';
+    image.src = artSrc(slug, smallScreen() ? 800 : 1600);
+    if (image.complete && image.naturalWidth) {
+      paint('in now');
+      return undefined;
+    }
+    image.onload = () => paint('in');
+    return () => { image.onload = null; };
+  }, []);
+  return (
+    <div class={`art art-${art.tone === 'dark' ? 'dark' : 'light'}`} aria-hidden="true">
+      <canvas ref={canvas} class={state || undefined}
+              style={art.focus ? { objectPosition: art.focus } : undefined}/>
+    </div>
+  );
+}
+
 // Masthead — who writes here. Every page has the name, a link to the list of
 // writing, and the theme switch. The homepage (`full`) adds the role, the
 // contact links and the job history. It is part of the page, not fixed, so it
 // scrolls away and leaves only the writing.
-function Masthead({ full = false, route, theme, setTheme }) {
+// `article` is the one on the page, when there is one: its art goes behind.
+function Masthead({ full = false, route, theme, setTheme, article }) {
+  const art = article?.art && <Art key={article.slug} slug={article.slug} art={article.art}/>;
   const photo = (
     <img class="who-photo" src="assets/avatar-96.webp"
          srcset="assets/avatar-96.webp 1x, assets/avatar-192.webp 2x"
@@ -111,6 +162,7 @@ function Masthead({ full = false, route, theme, setTheme }) {
   if (!full) {
     return (
       <header class="mast">
+        {art}
         <a class="who" href="#/" aria-label={`${ME.name}, home`}>
           {photo}
           <span class="who-name">{ME.name}</span>
@@ -122,6 +174,7 @@ function Masthead({ full = false, route, theme, setTheme }) {
 
   return (
     <header class="mast mast-full">
+      {art}
       {photo}
       <p class="who-name">{ME.name}</p>
       <p class="who-role">{ME.role} at {ME.company}</p>
@@ -172,7 +225,8 @@ function Row({ article, year = true }) {
   );
 }
 
-function Footer() {
+// `art` is the header art of the page, when it has one: the footer says what it is.
+function Footer({ art }) {
   return (
     <footer class="foot">
       <span>{ME.name} · {ME.host}</span>
@@ -181,6 +235,11 @@ function Footer() {
           <a key={icon} href={href} {...external(href)}>{label}</a>
         ))}
       </span>
+      {art && (
+        <p class="foot-art">
+          Header art: <a href={art.url} {...external(art.url)}>{art.artist}, <cite>{art.title}</cite></a>, {art.date}. {art.source}, public domain.
+        </p>
+      )}
     </footer>
   );
 }
