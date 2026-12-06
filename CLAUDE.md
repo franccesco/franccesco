@@ -1,0 +1,1 @@
+- Every post needs its own header picture: a public-domain artwork that goes with the post in an abstract way.

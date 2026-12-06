@@ -86,23 +86,25 @@ function App({ articles }) {
 
   const home = loc.route === 'home';
   const slug = home ? articles[0]?.slug : loc.slug;
+  // The article on the page, if any: its header art goes behind the masthead.
+  const article = loc.route === 'writing' ? undefined : articles.find((a) => a.slug === slug);
 
   useEffect(() => {
     const title = loc.route === 'writing' ? 'Writing'
-      : loc.route === 'article' ? articles.find((a) => a.slug === slug)?.title
+      : loc.route === 'article' ? article?.title
         : '';
     document.title = title ? `${title} — ${ME.name}` : TITLE;
   }, [loc.route, slug]);
 
   return (
     <div class="wrap">
-      <Masthead full={home} route={loc.route} theme={theme} setTheme={setTheme}/>
+      <Masthead full={home} route={loc.route} theme={theme} setTheme={setTheme} article={article}/>
       <main>
         {loc.route === 'writing' ? <Writing articles={articles} topic={loc.topic}/>
           : slug ? <Article key={slug} slug={slug} articles={articles} latest={home}/>
             : <p class="status">Nothing published yet.</p>}
       </main>
-      <Footer/>
+      <Footer art={article?.art}/>
     </div>
   );
 }

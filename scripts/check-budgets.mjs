@@ -16,6 +16,20 @@ const budgets = [
   },
 ];
 
+// Header art: every article that names one has both of its files, and they stay light.
+const articles = JSON.parse(await readFile('docs/articles/index.json', 'utf8'));
+for (const article of articles.filter((entry) => entry.art)) {
+  for (const [width, limit] of [[1600, 120], [800, 40]]) {
+    budgets.push({
+      path: `docs/assets/art/${article.slug}-${width}.avif`,
+      limit: limit * 1024,
+      measure: (contents) => contents.byteLength,
+      label: `header art of ${article.slug} at ${width}px wide`,
+      quiet: true,
+    });
+  }
+}
+
 let failed = false;
 
 for (const budget of budgets) {
@@ -24,7 +38,9 @@ for (const budget of budgets) {
   const limitKb = (budget.limit / 1024).toFixed(1);
   const actualKb = (bytes / 1024).toFixed(1);
 
-  console.log(`${budget.label}: ${actualKb} kB / ${limitKb} kB`);
+  if (!budget.quiet || bytes > budget.limit) {
+    console.log(`${budget.label}: ${actualKb} kB / ${limitKb} kB`);
+  }
   failed ||= bytes > budget.limit;
 }
 

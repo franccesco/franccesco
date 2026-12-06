@@ -5,7 +5,16 @@
     "date": "2026-12-01",
     "description": "AI can build the pipelines, the models and the dashboards, so data roles are flattening. What's left is knowing what the numbers mean in your company, writing that down for the AI, and building evals to prove it gets them right.",
     "topic": "ai",
-    "minutes": 5
+    "minutes": 5,
+    "art": {
+      "title": "Melencolia I",
+      "artist": "Albrecht Dürer",
+      "date": "1514",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/336228",
+      "tone": "light",
+      "focus": "76% 50%"
+    }
   },
   {
     "slug": "i-thought-i-was-building-a-slack-bot",
@@ -13,7 +22,15 @@
     "date": "2026-11-29",
     "description": "What I thought was going to be just a Slack bot turned out to be six architectures and 1,300 commits. These are the lessons I learned about building AI agents, from people's expectations to how budget shapes every PR.",
     "topic": "ai",
-    "minutes": 14
+    "minutes": 14,
+    "art": {
+      "title": "The Drawbridge, from the Imaginary Prisons",
+      "artist": "Giovanni Battista Piranesi",
+      "date": "c. 1749–50",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/337060",
+      "tone": "light"
+    }
   },
   {
     "slug": "why-data-should-be-the-backbone-of-your-companys-culture",
@@ -21,7 +38,15 @@
     "date": "2025-04-01",
     "description": "A look at why embracing data-driven decision-making is vital for modern companies and how to cultivate this mindset.",
     "topic": "data",
-    "minutes": 5
+    "minutes": 5,
+    "art": {
+      "title": "Faust",
+      "artist": "Rembrandt",
+      "date": "c. 1652",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/359924",
+      "tone": "dark"
+    }
   },
   {
     "slug": "building-your-data-stack-with-intent",
@@ -29,7 +54,15 @@
     "date": "2025-03-01",
     "description": "A practical guide to selecting the right tools, starting small, and optimizing your data stack for performance and security.",
     "topic": "data",
-    "minutes": 2
+    "minutes": 2,
+    "art": {
+      "title": "The Tower of Babel",
+      "artist": "Anton Joseph von Prenner, after Pieter Bruegel the Elder",
+      "date": "18th century",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/415714",
+      "tone": "light"
+    }
   },
   {
     "slug": "building-data-teams",
@@ -37,7 +70,15 @@
     "date": "2025-02-01",
     "description": "Give them the whole perspective of the company, the challenges the business is struggling with, and how data analytics could help solve those issues. Only then can they put their analysis into the context of the company and produce results that have a real impact.",
     "topic": "data",
-    "minutes": 6
+    "minutes": 6,
+    "art": {
+      "title": "The Invention of Book Printing, from Nova Reperta",
+      "artist": "Jan Collaert I, after Stradanus",
+      "date": "c. 1600",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/659683",
+      "tone": "light"
+    }
   },
   {
     "slug": "data-science-reality",
@@ -45,7 +86,15 @@
     "date": "2020-11-02",
     "description": "I'm angry. Yes, I'm angry at data science blogs. Which is weird, because data science is blooming right now and we see a wide variety of knowledge being spread at every corner of the Internet. So, ...",
     "topic": "data",
-    "minutes": 8
+    "minutes": 8,
+    "art": {
+      "title": "The Sleep of Reason Produces Monsters",
+      "artist": "Francisco Goya",
+      "date": "1799",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/338473",
+      "tone": "dark"
+    }
   },
   {
     "slug": "monitoring-nginx-with-sherlog",
@@ -53,7 +102,16 @@
     "date": "2020-10-07",
     "description": "Logs play a very important role throughout the entire life cycle of an application development as well as troubleshooting and replicating bugs on production that could lead to service interruption ...",
     "topic": "tools",
-    "minutes": 2
+    "minutes": 2,
+    "art": {
+      "title": "Lighthouse",
+      "artist": "Henry Farrer",
+      "date": "1880",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/382738",
+      "tone": "light",
+      "focus": "40% 50%"
+    }
   },
   {
     "slug": "logging-events-in-python",
@@ -61,7 +119,15 @@
     "date": "2020-06-27",
     "description": "If you find yourself having troubles debugging your code, or wondering what went wrong, then you should start logging events in your python code.",
     "topic": "python",
-    "minutes": 5
+    "minutes": 5,
+    "art": {
+      "title": "Tatekawa in Honjō, from Thirty-six Views of Mount Fuji",
+      "artist": "Katsushika Hokusai",
+      "date": "c. 1830–32",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/55225",
+      "tone": "light"
+    }
   },
   {
     "slug": "save-your-dictionaries-lists-tuples-and-other-objects-with-pickle",
@@ -69,7 +135,15 @@
     "date": "2019-06-26",
     "description": "Sometimes you just want to save a dictionary, a list, a string, or anything into a file so you can use it later. This can be easily achieved with the module Pickle.",
     "topic": "python",
-    "minutes": 3
+    "minutes": 3,
+    "art": {
+      "title": "Noah and the Animals Entering the Ark",
+      "artist": "Giovanni Benedetto Castiglione",
+      "date": "c. 1650–55",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/335674",
+      "tone": "light"
+    }
   },
   {
     "slug": "develop-and-publish-with-poetry",
@@ -77,7 +151,16 @@
     "date": "2019-06-16",
     "description": "I've been trying to publish my packages to PyPi so people can access my software more easily. But I have to be honest, Python's publishing system is not the best out there and it has to improve qui...",
     "topic": "python",
-    "minutes": 6
+    "minutes": 6,
+    "art": {
+      "title": "Ri Haku, from Mirrors of Japanese and Chinese Poems",
+      "artist": "Katsushika Hokusai",
+      "date": "c. 1832",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/44900",
+      "tone": "light",
+      "focus": "30% 50%"
+    }
   },
   {
     "slug": "how-to-use-a-progress-bar-in-python",
@@ -85,7 +168,15 @@
     "date": "2019-06-15",
     "description": "We've all been there, your code is performing a job and it's going to take a while. I'm an impatient guy, so it would be nice to have an ETA or a progress bar to show us. Fortunately, there are lib...",
     "topic": "python",
-    "minutes": 5
+    "minutes": 5,
+    "art": {
+      "title": "Animal Locomotion, Volume IX, Horses",
+      "artist": "Eadweard Muybridge",
+      "date": "1887",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/266439",
+      "tone": "dark"
+    }
   },
   {
     "slug": "create-a-project-page-for-your-repositories-easily-with-jekyll",
@@ -93,7 +184,15 @@
     "date": "2019-06-08",
     "description": "I'm going to show you how to create a project page using the ever popular Jekyll and GitHub Pages so your projects can have a face, and of course, to show it of to your friends out there.",
     "topic": "web",
-    "minutes": 6
+    "minutes": 6,
+    "art": {
+      "title": "The Alchemist",
+      "artist": "Philips Galle, after Pieter Bruegel the Elder",
+      "date": "after 1558",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/366817",
+      "tone": "light"
+    }
   },
   {
     "slug": "how-to-create-a-ruby-gem-with-bundler",
@@ -101,7 +200,15 @@
     "date": "2019-03-06",
     "description": "I've been writing and focusing on Python lately and I've been wanting to make more content about Ruby. Ruby was my very first language and the one that got me into this programming world.",
     "topic": "ruby",
-    "minutes": 35
+    "minutes": 35,
+    "art": {
+      "title": "Pendant Design with a Couple at Center",
+      "artist": "Jan Collaert I",
+      "date": "after 1581",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/426126",
+      "tone": "light"
+    }
   },
   {
     "slug": "generate-and-sign-your-commits-with-gpg-in-github",
@@ -109,7 +216,15 @@
     "date": "2018-08-06",
     "description": "Signing our commits is a great way to verify your commits and let your collaborators know that they can trust that you committed those changes in your project. We're going to see how can we use a G...",
     "topic": "tools",
-    "minutes": 4
+    "minutes": 4,
+    "art": {
+      "title": "Diverses Pieces de Serruriers, page 6",
+      "artist": "Jean Berain",
+      "date": "c. 1663",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/664905",
+      "tone": "light"
+    }
   },
   {
     "slug": "change-flask-root-folder",
@@ -117,7 +232,15 @@
     "date": "2018-05-12",
     "description": "Today I was facing a problem, I didn't know how to change Flask root directory. Flask by default look for templates and static files under the root directory (`/`), how can we change that?",
     "topic": "web",
-    "minutes": 1
+    "minutes": 1,
+    "art": {
+      "title": "Rugged Moonlit Landscape with a Woman Seated by Gnarled Tree Roots, and an Owl",
+      "artist": "Ludwig Emil Grimm",
+      "date": "1833 (?)",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/368447",
+      "tone": "light"
+    }
   },
   {
     "slug": "deploy-a-flask-project-to-heroku",
@@ -125,7 +248,15 @@
     "date": "2018-05-10",
     "description": "I was suddenly in the need of deploying a very basic Flask API to the cloud, so it can be available to the public.",
     "topic": "web",
-    "minutes": 3
+    "minutes": 3,
+    "art": {
+      "title": "Armed Four-Master Putting Out to Sea",
+      "artist": "Frans Huys, after Pieter Bruegel the Elder",
+      "date": "c. 1555–56",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/383047",
+      "tone": "light"
+    }
   },
   {
     "slug": "case-import-variables-from-a-web-site-python",
@@ -133,7 +264,15 @@
     "date": "2018-04-17",
     "description": "Don't do this. Don't go there importing random code you found on the internet into your code because that can be dangerous and code would be injected into your machine or a client's machine and you...",
     "topic": "python",
-    "minutes": 5
+    "minutes": 5,
+    "art": {
+      "title": "Kajikazawa in Kai Province, from Thirty-six Views of Mount Fuji",
+      "artist": "Katsushika Hokusai",
+      "date": "c. 1830–32",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/56727",
+      "tone": "light"
+    }
   },
   {
     "slug": "create-multiple-directories-with-makedirs-python",
@@ -141,7 +280,16 @@
     "date": "2018-04-17",
     "description": "You don't need a bunch of if's and else if's to create an array of directories in python, just the good ol' `makedirs`.",
     "topic": "python",
-    "minutes": 2
+    "minutes": 2,
+    "art": {
+      "title": "The Three Trees",
+      "artist": "Rembrandt",
+      "date": "1643",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/354633",
+      "tone": "light",
+      "focus": "68% 50%"
+    }
   },
   {
     "slug": "deques-in-python",
@@ -149,7 +297,15 @@
     "date": "2018-04-14",
     "description": "Deques are a great way to handle memory efficient appends to a list-like object, it is a special module that allows you to handle list items in a more appropriate way.",
     "topic": "python",
-    "minutes": 2
+    "minutes": 2,
+    "art": {
+      "title": "Pont-Neuf, Paris",
+      "artist": "Charles Meryon",
+      "date": "1853",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/371939",
+      "tone": "light"
+    }
   },
   {
     "slug": "create-a-basic-api-with-flask",
@@ -157,7 +313,15 @@
     "date": "2018-04-07",
     "description": "Flask is a microframework for Python that you can use to quickly create API's and websites. It's a great and easy to use platform, let's create a simple API, but first we will go through the basics.",
     "topic": "web",
-    "minutes": 3
+    "minutes": 3,
+    "art": {
+      "title": "The Invention of Distillation, from Nova Reperta",
+      "artist": "Jan Collaert I, after Stradanus",
+      "date": "c. 1600",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/659712",
+      "tone": "light"
+    }
   },
   {
     "slug": "create-and-object-with-namedtuple",
@@ -165,7 +329,15 @@
     "date": "2018-04-07",
     "description": "Namedtuples are a subclass of typename which allow us to create objects (or classes) with tuple-like attributes, it's easy to create a class with immutable attributes with this library.",
     "topic": "python",
-    "minutes": 1
+    "minutes": 1,
+    "art": {
+      "title": "Shell: Hebrew Volute",
+      "artist": "Wenceslaus Hollar",
+      "date": "c. 1646",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/356520",
+      "tone": "light"
+    }
   },
   {
     "slug": "return-a-list-of-files-and-absolute-path-with-python",
@@ -173,7 +345,15 @@
     "date": "2018-03-29",
     "description": "There's a great library added in Python 3.5 that lets you return a list of filenames and folders called `glob`, here's how to use it.",
     "topic": "python",
-    "minutes": 1
+    "minutes": 1,
+    "art": {
+      "title": "The Celestial Map: Northern Hemisphere",
+      "artist": "Albrecht Dürer",
+      "date": "1515",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/358366",
+      "tone": "light"
+    }
   },
   {
     "slug": "unit-testing-with-python-an-introduction",
@@ -181,7 +361,15 @@
     "date": "2018-03-27",
     "description": "I was reading about Unit Testing and found a blog entry in CodingHorror called I Pity The Fool Who Doesn't Write Unit Tests, and guess what, he's right.",
     "topic": "python",
-    "minutes": 6
+    "minutes": 6,
+    "art": {
+      "title": "Punctual Folly, from the Disparates",
+      "artist": "Francisco Goya",
+      "date": "c. 1815–19",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/333816",
+      "tone": "dark"
+    }
   },
   {
     "slug": "supress-print-output-in-python",
@@ -189,7 +377,15 @@
     "date": "2018-03-22",
     "description": "Sometimes you don't want output at all to your screen, there are times when I'm writing a function that prints something to the screen, the ideal thing (at least for me) is to use `return` instead ...",
     "topic": "python",
-    "minutes": 3
+    "minutes": 3,
+    "art": {
+      "title": "Harpocrates, the God of Silence",
+      "artist": "Jan Muller",
+      "date": "1593",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/374017",
+      "tone": "light"
+    }
   },
   {
     "slug": "class-inheritance-with-python",
@@ -197,7 +393,15 @@
     "date": "2018-03-18",
     "description": "These are my study notes on Classes and special methods. As always, if something is wrong then you can always correct me, it would help me and everybody else.",
     "topic": "python",
-    "minutes": 6
+    "minutes": 6,
+    "art": {
+      "title": "Ornamental Engraving with the Tree of Jesse",
+      "artist": "Israhel van Meckenem",
+      "date": "late 15th century",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/641796",
+      "tone": "light"
+    }
   },
   {
     "slug": "get-a-download-size-with-requests",
@@ -205,7 +409,15 @@
     "date": "2018-03-09",
     "description": "To get the filesize of a download is really easy, servers usually provide a `Content-Length` in its header response that let us know how heavy is the content we are requesting. We can find out this...",
     "topic": "python",
-    "minutes": 1
+    "minutes": 1,
+    "art": {
+      "title": "Sperm Whale Beached near Berkhey",
+      "artist": "Jacob Matham, after Hendrick Goltzius",
+      "date": "1598",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/349137",
+      "tone": "light"
+    }
   },
   {
     "slug": "scraping-web-data-with-requests-and-beautifulsoup-part-2",
@@ -213,7 +425,15 @@
     "date": "2018-03-07",
     "description": "A quick recap of the last post: * First we requested content using `requests` library and parsed the response's contents using BeautifulSoup library. * We learned that we can manipulate HTML tags, ...",
     "topic": "web",
-    "minutes": 5
+    "minutes": 5,
+    "art": {
+      "title": "The Diggers",
+      "artist": "Jean-François Millet",
+      "date": "c. 1855",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/366265",
+      "tone": "light"
+    }
   },
   {
     "slug": "scraping-web-data-with-requests-and-beautifulsoup",
@@ -221,7 +441,15 @@
     "date": "2018-03-05",
     "description": "Scraping web data is essential if we want to spider web pages for whatever reasons we have, maybe storing posts information (in my case) or monitor a web page, crawl data, etc.",
     "topic": "web",
-    "minutes": 5
+    "minutes": 5,
+    "art": {
+      "title": "The Gleaners",
+      "artist": "Jean-François Millet",
+      "date": "c. 1855–56",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/370558",
+      "tone": "light"
+    }
   },
   {
     "slug": "how-to-send-a-tweet-with-python-using-tweepy",
@@ -229,7 +457,16 @@
     "date": "2018-03-01",
     "description": "Here are some simple steps to send a tweet with a Python script to give you an overview on how to authenticate in Twitter using OAuth and simple code snippets to manipulate Twitter data to build a ...",
     "topic": "python",
-    "minutes": 3
+    "minutes": 3,
+    "art": {
+      "title": "A Way of Flying, from the Disparates",
+      "artist": "Francisco Goya",
+      "date": "c. 1815–16",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/384325",
+      "tone": "dark",
+      "focus": "36% 50%"
+    }
   },
   {
     "slug": "how-to-securely-store-sensitive-configuration-with-dotenv",
@@ -237,7 +474,15 @@
     "date": "2018-02-28",
     "description": "API keys are one example of sensitive information that should remain secret, the problem is that we need to use them in our code to access third-party services like Twitter, Github, DigitalOcean an...",
     "topic": "tools",
-    "minutes": 3
+    "minutes": 3,
+    "art": {
+      "title": "The Battle about Money",
+      "artist": "Pieter van der Heyden, after Pieter Bruegel the Elder",
+      "date": "after 1570",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/338702",
+      "tone": "light"
+    }
   },
   {
     "slug": "manage-python-versions-with-pyenv",
@@ -245,7 +490,16 @@
     "date": "2018-02-27",
     "description": "Pyenv is an excellent tool to have in your tool-set, it manages Python versions much like `rbenv` for Ruby, in fact it was forked from it.",
     "topic": "tools",
-    "minutes": 2
+    "minutes": 2,
+    "art": {
+      "title": "Hercules and the Hydra",
+      "artist": "Cristofano Robetta, after Antonio Pollaiuolo",
+      "date": "c. 1500–1520",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/663542",
+      "tone": "light",
+      "focus": "38% 50%"
+    }
   },
   {
     "slug": "accessors-in-ruby",
@@ -253,7 +507,15 @@
     "date": "2018-02-25",
     "description": "One thing that puzzled me as a newbie (disclaimer: I still am) are accessors in Ruby, more commonly known as setters and getters or explicitly described as `attrreader`, `attrwriter` and `attracces...",
     "topic": "ruby",
-    "minutes": 5
+    "minutes": 5,
+    "art": {
+      "title": "The Doorway",
+      "artist": "James McNeill Whistler",
+      "date": "1879–80",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/365017",
+      "tone": "light"
+    }
   },
   {
     "slug": "initialize-rails-and-deploy-to-heroku",
@@ -261,7 +523,16 @@
     "date": "2018-02-23",
     "description": "Install the gem: * `gem install rails`",
     "topic": "ruby",
-    "minutes": 2
+    "minutes": 2,
+    "art": {
+      "title": "La Locomotive",
+      "artist": "Félix Bracquemond, after J. M. W. Turner",
+      "date": "1873",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/384852",
+      "tone": "light",
+      "focus": "60% 50%"
+    }
   },
   {
     "slug": "calculate-filename-sha1-with-ruby",
@@ -269,7 +540,15 @@
     "date": "2018-02-22",
     "description": "Where `FILENAME` is the filename that you want to calculate",
     "topic": "ruby",
-    "minutes": 1
+    "minutes": 1,
+    "art": {
+      "title": "Plate from Labyrinte de Versailles",
+      "artist": "Sébastien Leclerc I",
+      "date": "1677",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/344561",
+      "tone": "light"
+    }
   },
   {
     "slug": "http-requests-in-python",
@@ -277,7 +556,15 @@
     "date": "2018-02-20",
     "description": "lets try HTTP requests with httpbin.org to test multiple HTTP methods with `requests` and `JSON` data. We'll see how to extract data from a JSON-encoded response (e.g. {'key': 'value'})",
     "topic": "python",
-    "minutes": 1
+    "minutes": 1,
+    "art": {
+      "title": "The Little Courier",
+      "artist": "Albrecht Dürer",
+      "date": "c. 1496",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/391050",
+      "tone": "light"
+    }
   },
   {
     "slug": "pipenv-development-workflow",
@@ -285,7 +572,15 @@
     "date": "2018-02-20",
     "description": "Essentially Pipenv is `pip` + `virtualenv` and it's a match made in heaven. It manages dependencies, required python versions (if pyenv is available), generates pipfiles which is more reliable than...",
     "topic": "tools",
-    "minutes": 2
+    "minutes": 2,
+    "art": {
+      "title": "The Bagpiper",
+      "artist": "Albrecht Dürer",
+      "date": "1514",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/363441",
+      "tone": "light"
+    }
   },
   {
     "slug": "migrate-from-ghost-blog-to-jekyll",
@@ -293,7 +588,16 @@
     "date": "2018-02-19",
     "description": "Jekyll is a Ruby gem, so before installing Jekyll you have to install Ruby, I recommend that you install Ruby with [RVM][rvmlink].",
     "topic": "web",
-    "minutes": 1
+    "minutes": 1,
+    "art": {
+      "title": "Haunting",
+      "artist": "Odilon Redon",
+      "date": "1893–94",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/340028",
+      "tone": "dark",
+      "focus": "40% 50%"
+    }
   },
   {
     "slug": "sort-a-dictionary-with-python",
@@ -301,6 +605,15 @@
     "date": "2018-02-18",
     "description": "A programming tutorial from CodingDose.",
     "topic": "python",
-    "minutes": 1
+    "minutes": 1,
+    "art": {
+      "title": "Design for a Pendant with the Alphabet",
+      "artist": "Master P.R.K.",
+      "date": "1609",
+      "source": "The Metropolitan Museum of Art",
+      "url": "https://www.metmuseum.org/art/collection/search/415193",
+      "tone": "light",
+      "focus": "71% 50%"
+    }
   }
 ]
