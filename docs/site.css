@@ -68,6 +68,8 @@
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --dur: 200ms;
 
+  --art: 0.15;            /* how strongly the header art shows */
+
   --measure: 660px;       /* width of the column everything sits in */
   --gutter: clamp(20px, 5vw, 32px);
 }
@@ -85,6 +87,7 @@
   --accent:         #b04a1f;
   --accent-soft:    #f0d9c9;
   --selection:      #f0d9c5;
+  --art:            0.13;
 }
 
 /* -------------------------------------------------
@@ -142,6 +145,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   min-height: 100vh;
   margin: 0 auto;
   padding: 0 var(--gutter);
+  isolation: isolate;   /* the header art sits behind the text, and above the page's background */
 }
 main { flex: 1; }
 
@@ -253,6 +257,51 @@ main { flex: 1; }
     }
   }
 }
+
+/* -------------------------------------------------
+   Header art — a work in the public domain, one per article, behind the
+   masthead: the whole of it on the homepage, and the top of the page on an
+   article. It is as wide as the screen, drawn very faintly, and fades out
+   toward the bottom and the sides, so the text over it reads as before.
+
+   The pictures are gray, with white paper and black ink. Where a picture's
+   ground matches the theme (a print on paper in the light theme, a dark
+   aquatint in the dark one) it is shown as it is; where it does not, it is
+   shown as its negative. Either way the ground melts into the page and only
+   the marks are left: dark on the light theme, light on the dark one.
+   ------------------------------------------------- */
+.mast { position: relative; }
+.art {
+  position: absolute;
+  z-index: -1;                 /* behind the text; .wrap keeps it above the page's background */
+  top: 0;
+  left: 50%;
+  width: min(100vw, 1600px);
+  height: 360px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 18%, transparent), linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 18%, transparent), linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+  mask-composite: intersect;
+}
+.mast-full .art { height: 100%; }
+.art canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 700ms var(--ease);
+}
+.art canvas.in { opacity: var(--art); }
+.art canvas.now { transition: none; }
+:root[data-theme="light"] .art-dark canvas,
+:root:not([data-theme="light"]) .art-light canvas { filter: invert(1); }
+/* The quietest text (dates, small headings, the second level of the contents
+   in the margin) is a step stronger on a page with art, so it keeps its
+   contrast where the picture is at its busiest. */
+.mast:has(.art), .wrap:has(.art) :is(.post-head, .toc-beside) { --fg-subtle: var(--fg-muted); }
 
 /* -------------------------------------------------
    Article
@@ -426,6 +475,9 @@ main { flex: 1; }
 .foot-links { display: flex; gap: 20px; }
 .foot a { position: relative; text-decoration: none; transition: color var(--dur) var(--ease); }
 .foot a:hover { color: var(--accent); }
+.foot-art { flex-basis: 100%; font-size: 12.5px; text-wrap: pretty; }
+.foot-art a { text-decoration: underline; text-decoration-color: var(--divider-strong); text-underline-offset: 3px; }
+.foot-art cite { font-style: italic; }
 
 /* Markdown output. */
 .article-body {
@@ -1204,5 +1256,5 @@ main { flex: 1; }
 }
 
 @media print {
-  .mast-nav, .toc, .more, .foot, .viz-replay, .viz-hide, .viz-cue, .viz-links { display: none; }
+  .mast-nav, .art, .toc, .more, .foot, .viz-replay, .viz-hide, .viz-cue, .viz-links { display: none; }
 }
