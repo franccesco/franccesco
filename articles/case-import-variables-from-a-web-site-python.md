@@ -1,4 +1,4 @@
-![seafood ramen platter](https://images.unsplash.com/photo-1548943487-a2e4e43b4853?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
+![seafood ramen platter](https://images.unsplash.com/photo-1548943487-a2e4e43b4853?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&h=720&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
 
 
 ## Before we start: A short disclaimer

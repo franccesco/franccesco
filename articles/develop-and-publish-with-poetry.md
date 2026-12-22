@@ -1,4 +1,4 @@
-![black and silver fountain pen](https://images.unsplash.com/photo-1473186505569-9c61870c11f9?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
+![black and silver fountain pen](https://images.unsplash.com/photo-1473186505569-9c61870c11f9?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&h=720&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
 
 
 I've been trying to publish my packages to [PyPi](http://pypi.org/) so people can access my software more easily. But I have to be honest, Python's publishing system is not the best out there and it has to improve quite a lot.

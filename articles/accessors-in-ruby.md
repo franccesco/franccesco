@@ -1,4 +1,4 @@
-![child picking strawberries in kitchen](https://images.unsplash.com/photo-1487795924438-a3cb4b7a5556?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=360&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
+![child picking strawberries in kitchen](https://images.unsplash.com/photo-1487795924438-a3cb4b7a5556?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&h=714&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
 
 
 One thing that puzzled me as a newbie (disclaimer: I still am) are **accessors** in Ruby, more commonly known as **setters and getters** or explicitly described as `attr_reader`, `attr_writer` and `attr_accessor`. Now let's dive into the code first and describe the concepts of accessors _after_ we're done with coding.

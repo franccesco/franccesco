@@ -94,7 +94,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/338473",
       "tone": "dark"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "monitoring-nginx-with-sherlog",
@@ -111,7 +112,8 @@
       "url": "https://www.metmuseum.org/art/collection/search/382738",
       "tone": "light",
       "focus": "40% 50%"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "logging-events-in-python",
@@ -127,7 +129,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/55225",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "save-your-dictionaries-lists-tuples-and-other-objects-with-pickle",
@@ -143,7 +146,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/335674",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "develop-and-publish-with-poetry",
@@ -160,7 +164,8 @@
       "url": "https://www.metmuseum.org/art/collection/search/44900",
       "tone": "light",
       "focus": "30% 50%"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "how-to-use-a-progress-bar-in-python",
@@ -176,7 +181,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/266439",
       "tone": "dark"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "create-a-project-page-for-your-repositories-easily-with-jekyll",
@@ -192,7 +198,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/366817",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "how-to-create-a-ruby-gem-with-bundler",
@@ -208,7 +215,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/426126",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "generate-and-sign-your-commits-with-gpg-in-github",
@@ -224,7 +232,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/664905",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "change-flask-root-folder",
@@ -240,7 +249,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/368447",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "deploy-a-flask-project-to-heroku",
@@ -256,7 +266,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/383047",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "case-import-variables-from-a-web-site-python",
@@ -272,7 +283,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/56727",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "create-multiple-directories-with-makedirs-python",
@@ -289,7 +301,8 @@
       "url": "https://www.metmuseum.org/art/collection/search/354633",
       "tone": "light",
       "focus": "68% 50%"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "deques-in-python",
@@ -305,7 +318,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/371939",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "create-a-basic-api-with-flask",
@@ -321,7 +335,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/659712",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "create-and-object-with-namedtuple",
@@ -337,7 +352,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/356520",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "return-a-list-of-files-and-absolute-path-with-python",
@@ -353,7 +369,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/358366",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "unit-testing-with-python-an-introduction",
@@ -369,7 +386,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/333816",
       "tone": "dark"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "supress-print-output-in-python",
@@ -385,7 +403,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/374017",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "class-inheritance-with-python",
@@ -401,7 +420,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/641796",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "get-a-download-size-with-requests",
@@ -417,7 +437,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/349137",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "scraping-web-data-with-requests-and-beautifulsoup-part-2",
@@ -433,7 +454,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/366265",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "scraping-web-data-with-requests-and-beautifulsoup",
@@ -449,7 +471,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/370558",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "how-to-send-a-tweet-with-python-using-tweepy",
@@ -466,7 +489,8 @@
       "url": "https://www.metmuseum.org/art/collection/search/384325",
       "tone": "dark",
       "focus": "36% 50%"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "how-to-securely-store-sensitive-configuration-with-dotenv",
@@ -482,7 +506,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/338702",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "manage-python-versions-with-pyenv",
@@ -499,7 +524,8 @@
       "url": "https://www.metmuseum.org/art/collection/search/663542",
       "tone": "light",
       "focus": "38% 50%"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "accessors-in-ruby",
@@ -515,7 +541,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/365017",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "initialize-rails-and-deploy-to-heroku",
@@ -532,7 +559,8 @@
       "url": "https://www.metmuseum.org/art/collection/search/384852",
       "tone": "light",
       "focus": "60% 50%"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "calculate-filename-sha1-with-ruby",
@@ -548,7 +576,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/344561",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "http-requests-in-python",
@@ -564,7 +593,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/391050",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "pipenv-development-workflow",
@@ -580,7 +610,8 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/363441",
       "tone": "light"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "migrate-from-ghost-blog-to-jekyll",
@@ -597,7 +628,8 @@
       "url": "https://www.metmuseum.org/art/collection/search/340028",
       "tone": "dark",
       "focus": "40% 50%"
-    }
+    },
+    "echo": true
   },
   {
     "slug": "sort-a-dictionary-with-python",

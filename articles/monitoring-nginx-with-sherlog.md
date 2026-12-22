@@ -53,7 +53,7 @@ Sherlog listening on:
 
 Navigate to the dashboard url http://localhost:8000
 
-![Alt Text](https://dev-to-uploads.s3.amazonaws.com/i/mcz73m9ors0wmzqkw3wk.png)
+![Alt Text](https://dev-to-uploads.s3.amazonaws.com/i/mcz73m9ors0wmzqkw3wk.png#w=3598&h=2341)
 
 Now you can navigate through your logs as if you were watching a YouTube video going back and forth in case you missed something.
 
