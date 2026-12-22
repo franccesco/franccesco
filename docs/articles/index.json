@@ -117,11 +117,11 @@
   },
   {
     "slug": "logging-events-in-python",
-    "title": "Python Logging Basics: Why Is It Important and How to Use It?",
+    "title": "The Script That Cried Wolf: Python Logging in Five Levels",
     "date": "2020-06-27",
-    "description": "If you find yourself having troubles debugging your code, or wondering what went wrong, then you should start logging events in your python code.",
+    "description": "My first logging example could report a perfectly fine website as down. Here's Python logging again, one level at a time.",
     "topic": "python",
-    "minutes": 5,
+    "minutes": 6,
     "art": {
       "title": "Tatekawa in Honjō, from Thirty-six Views of Mount Fuji",
       "artist": "Katsushika Hokusai",
@@ -129,8 +129,7 @@
       "source": "The Metropolitan Museum of Art",
       "url": "https://www.metmuseum.org/art/collection/search/55225",
       "tone": "light"
-    },
-    "echo": true
+    }
   },
   {
     "slug": "save-your-dictionaries-lists-tuples-and-other-objects-with-pickle",

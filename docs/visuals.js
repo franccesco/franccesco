@@ -419,7 +419,29 @@ const evals = {
     <div class="vz-stats" data-at="6600">The miss was something I knew and never wrote down.</div>`,
 };
 
-const FIGURES = { loop, wait, transport, context, shared, room, tools, trace, price, arch, cache, flat, mrr, skill, evals };
+// Five messages from the site monitor, and who writes each one down. The
+// switch raises the logger's own level, which is checked before any handler's.
+const sent = (at, level, text, terminal, file, lost = false) => `
+  <div class="vz-line${lost ? ' lost' : ''}" data-at="${at}">
+    <b>${level}</b><span>${text}</span><i>${terminal ? '✓' : '·'}</i>
+    <i>${lost ? '<span class="if-loose">✓</span><span class="if-raised">·</span>' : file ? '✓' : '·'}</i>
+  </div>`;
+
+const levels = {
+  title: 'where each line goes',
+  html: `
+    <label class="vz-switch"><input type="checkbox"><span>raise the logger to WARNING</span></label>
+    <div class="vz-line head"><span></span><span></span><small>terminal</small><small>file</small></div>
+    ${sent(300, 'DEBUG', 'answered in 0.31s', false, false)}
+    ${sent(800, 'INFO', 'status OK', false, true, true)}
+    ${sent(1300, 'WARNING', 'status code 500', true, true)}
+    ${sent(1800, 'ERROR', 'no answer', true, true)}
+    ${sent(2300, 'CRITICAL', 'monitor stopped', true, true)}
+    <div class="vz-stats" data-at="3000"><span class="if-loose">The file keeps the whole run. The terminal only gets the bad news.</span><span class="if-raised">Now the file has no record of anything going right.</span></div>`,
+  run: switched('raised', 5200),
+};
+
+const FIGURES = { loop, wait, transport, context, shared, room, tools, trace, price, arch, cache, flat, mrr, skill, evals, levels };
 
 // ---- Playing a figure ----------------------------------------------------
 
