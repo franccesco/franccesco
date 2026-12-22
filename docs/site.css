@@ -997,6 +997,15 @@ main { flex: 1; }
 .vz-checks .miss span:first-child { color: var(--accent); }
 .vz-patch { margin: 14px 0; padding: 8px 10px; border: 1px dashed var(--accent); border-radius: var(--r-2); background: var(--accent-soft); color: var(--fg); }
 
+/* Log lines, and which of the two handlers writes each one down. */
+.vz-line { display: grid; grid-template-columns: 8ch minmax(0, 1fr) 8ch 4ch; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--divider); color: var(--fg); }
+.vz-line.head { padding: 0 0 4px; border-top: 0; }
+.vz-line i, .vz-line small { text-align: center; }
+.viz-stage .vz-line i { color: var(--accent); }
+.viz-stage .if-raised, .viz-stage.raised .if-loose { display: none; }
+.viz-stage.raised .if-raised { display: inline; }
+.viz-stage.raised .vz-line.lost { opacity: 0.45; }
+
 @container viz (max-width: 600px) {
   .vz-skill .vz-layer { grid-template-columns: minmax(0, 1fr); }
   /* The title, the drawing and the caption share one left edge. */
