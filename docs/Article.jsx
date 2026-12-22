@@ -2,8 +2,9 @@
 // Loading, parsing, and highlighting live in content.js, which keeps what it has fetched.
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { formatDate, Icon, Row, writingHref } from './Components.jsx';
+import { formatDate, Icon, Row, TOPICS, writingHref } from './Components.jsx';
 import { enhance, loadArticle, ready } from './content.js';
+import { quotes } from './typography.js';
 
 // How many other articles are offered under the one being read.
 const MORE = 4;
@@ -161,11 +162,12 @@ function Article({ slug, articles, latest = false }) {
               {latest && <span class="post-latest">Latest</span>}
               <time datetime={meta.date}>{formatDate(meta.date)}</time>
               <span>{meta.minutes} min read</span>
-              <a href={writingHref(meta.topic)}>{meta.topic}</a>
+              <a href={writingHref(meta.topic)}>{TOPICS[meta.topic] ?? meta.topic}</a>
             </p>
           )}
-          <h1 class="post-title">{meta ? meta.title : slug}</h1>
-          {meta?.description && <p class="post-dek">{meta.description}</p>}
+          <h1 class="post-title">{meta ? quotes(meta.title) : slug}</h1>
+          {/* Not when it only repeats how the essay opens (scripts/article-facts.mjs). */}
+          {meta?.description && !meta.echo && <p class="post-dek">{quotes(meta.description)}</p>}
         </header>
 
         {error && <p class="status">Couldn&rsquo;t load this essay: <code>{error}</code>.</p>}
@@ -183,7 +185,7 @@ function Article({ slug, articles, latest = false }) {
           <div class="rows">
             {following(articles, index).map((article) => <Row key={article.slug} article={article}/>)}
           </div>
-          <a class="more-all" href="#/writing">All writing <span aria-hidden="true">→</span></a>
+          <a class="more-all" href="#/writing">All writing <Icon name="right" size={12}/></a>
         </nav>
       )}
     </article>

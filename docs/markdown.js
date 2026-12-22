@@ -11,11 +11,18 @@ import 'prismjs/components/prism-toml.js';
 import 'prismjs/components/prism-yaml.js';
 // Pixel sizes of the files under assets/images, written by scripts/media-sizes.mjs.
 import mediaSizes from './articles/media.json';
+import { quotes } from './typography.js';
 import { mountVisuals } from './visuals.js';
 
 marked.setOptions({
   gfm: true,
 });
+
+// A picture from another site says its size in its address: "…?w=1080&h=720".
+function sizeInAddress(src) {
+  const size = /[?&#]w=(\d+)&h=(\d+)/.exec(src || '');
+  return size && [size[1], size[2]];
+}
 
 // Images seen so far in the article being rendered.
 let images = 0;
@@ -27,7 +34,8 @@ let images = 0;
 DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   const tag = node.nodeName;
   if (tag !== 'IMG' && tag !== 'VIDEO') return;
-  const size = mediaSizes[node.getAttribute('src')];
+  const src = node.getAttribute('src');
+  const size = mediaSizes[src] ?? sizeInAddress(src);
   if (size) {
     node.setAttribute('width', size[0]);
     node.setAttribute('height', size[1]);
@@ -44,6 +52,17 @@ DOMPurify.addHook('afterSanitizeAttributes', (node) => {
   }
 });
 
+// The text of an essay gets curly quotes, and its code keeps the ones it has.
+// `before` is the last character of the text so far: a quote after a link or
+// an emphasis is judged by what comes before it, wherever that is.
+let before = ' ';
+DOMPurify.addHook('uponSanitizeElement', (node, { tagName }) => {
+  if (tagName !== '#text' || !node.data) return;
+  const text = node.data;
+  if (!node.parentElement?.closest('pre, code, kbd, samp')) node.data = quotes(text, before);
+  before = text.at(-1);
+});
+
 const nextTask = () => new Promise((resolve) => { setTimeout(resolve); });
 
 // Parsing and sanitizing a long article each take a while on a phone, so they
@@ -52,6 +71,7 @@ async function render(markdown) {
   const parsed = marked.parse(markdown);
   await nextTask();
   images = 0;
+  before = ' ';
   return DOMPurify.sanitize(parsed, {
     USE_PROFILES: { html: true },
   });

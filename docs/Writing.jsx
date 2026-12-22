@@ -19,9 +19,9 @@ function Writing({ articles, topic }) {
       <h1 class="post-title">Writing</h1>
       <nav class="topics" aria-label="Topics">
         <a href={writingHref()} aria-current={topic ? undefined : 'true'}>All</a>
-        {TOPICS.map((name) => (
+        {Object.entries(TOPICS).map(([name, label]) => (
           <a key={name} href={writingHref(name)} aria-current={topic === name ? 'true' : undefined}>
-            {name}
+            {label}
           </a>
         ))}
       </nav>

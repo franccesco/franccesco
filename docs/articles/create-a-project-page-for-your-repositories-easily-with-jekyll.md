@@ -1,4 +1,4 @@
-![person discussing while standing in front of a large screen in front of people inside dim-lighted room](https://images.unsplash.com/photo-1505373877841-8d25f7d46678?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
+![person discussing while standing in front of a large screen in front of people inside dim-lighted room](https://images.unsplash.com/photo-1505373877841-8d25f7d46678?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&h=771&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
 
 
 I'm going to show you how to create a _project page_ using the ever popular Jekyll and GitHub Pages so your projects can have a face, and of course, to show it of to your friends out there.

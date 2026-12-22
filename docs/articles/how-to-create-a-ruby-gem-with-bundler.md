@@ -1,4 +1,4 @@
-![small brown cardboard box with handle](https://images.unsplash.com/photo-1575833947349-69324d765146?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
+![small brown cardboard box with handle](https://images.unsplash.com/photo-1575833947349-69324d765146?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&h=720&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
 
 
 I've been writing and focusing on Python lately and I've been wanting to make more content about Ruby. Ruby was my very first language and the one that got me into this programming world.

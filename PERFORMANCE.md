@@ -48,7 +48,7 @@ What moved the numbers:
 - The app draws once the list of articles has arrived, so an article's title, facts, and summary no longer appear late and push the text down.
 - Article images and videos carry their pixel size, so the text below them holds its place while they load.
 
-Not measured here: articles whose lead photo is hotlinked from Unsplash. Those photos have no known size until they load, so they can still shift the text below them.
+Not measured here: articles whose lead photo is hotlinked from Unsplash. Those photos had no known size until they loaded, so they could shift the text below them. Their addresses now carry a size, and the page holds their place like that of any other picture.
 
 ## Regression guardrails
 
