@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { Article } from './Article.jsx';
 import { Footer, Masthead, ME, THEMES } from './Components.jsx';
+import { quotes } from './typography.js';
 import { Writing } from './Writing.jsx';
 
 // index.html sets <html data-theme> from this key before first paint.
@@ -91,7 +92,7 @@ function App({ articles }) {
 
   useEffect(() => {
     const title = loc.route === 'writing' ? 'Writing'
-      : loc.route === 'article' ? article?.title
+      : article && loc.route === 'article' ? quotes(article.title)
         : '';
     document.title = title ? `${title} — ${ME.name}` : TITLE;
   }, [loc.route, slug]);

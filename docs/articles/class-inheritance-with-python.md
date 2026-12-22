@@ -1,4 +1,4 @@
-![brown fountain pen on notebook](https://images.unsplash.com/photo-1517842645767-c639042777db?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
+![brown fountain pen on notebook](https://images.unsplash.com/photo-1517842645767-c639042777db?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&h=720&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
 
 
 These are my study notes on Classes and special methods. As always, if something is wrong then you can always correct me, it would help me and everybody else.

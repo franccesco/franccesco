@@ -1,4 +1,4 @@
-![gray and black film projector](https://images.unsplash.com/photo-1526708286628-e9e0b57f84fa?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
+![gray and black film projector](https://images.unsplash.com/photo-1526708286628-e9e0b57f84fa?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&h=810&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
 
 
 If you find yourself having troubles debugging your code, or wondering what went wrong, then you should start logging events in your python code.

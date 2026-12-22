@@ -26,7 +26,7 @@ But in my small mind, **I had no idea how utterly wrong I was,** and let me tell
 ### 1. Data doesn't appear magically
 
 
-![person holding wand on top of bowl](https://images.unsplash.com/photo-1551269901-5c5e14c25df7?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
+![person holding wand on top of bowl](https://images.unsplash.com/photo-1551269901-5c5e14c25df7?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&h=721&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
 
 
 Guess what? **Every blog out there will lay its analysis over the foundation that data is already there, waiting to be analyzed.** They run over this assumption, and I, as a rookie, was lied by omission.
@@ -44,7 +44,7 @@ Now, imagine doing that over, and over, and over.
 ### 2. Scalability will be an issue
 
 
-![white staircase with pink background](https://images.unsplash.com/photo-1487837647815-bbc1f30cd0d2?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
+![white staircase with pink background](https://images.unsplash.com/photo-1487837647815-bbc1f30cd0d2?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&h=810&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
 
 
 I struggled to get data, but I finally knew my way around. I was already building and putting together datasets, and it was about time to fire up Jupyter and start tinkering with it.
@@ -64,7 +64,7 @@ Moreover, with this approach you're going to burn out, stakeholders will depend 
 ### 3. Models with no business case are useless
 
 
-![person writing on white paper](https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
+![person writing on white paper](https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&h=720&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
 
 
 Even though our processes were not scalable, we kept going, and we were developing model after model, even the same models with different algorithms. We just discovered AI, and we wanted to make it ours!
@@ -87,7 +87,7 @@ Have them prepare a business case, ask them difficult questions and execution pl
 ### 4. Data Science is not exclusive for a team
 
 
-![graphs of performance analytics on a laptop screen](https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
+![graphs of performance analytics on a laptop screen](https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&q=80&fm=jpg&crop=entropy&cs=tinysrgb&w=1080&h=720&fit=max&ixid=eyJhcHBfaWQiOjEyMDd9)
 
 
 **We are at the Fourth Industrial Revolution, and data is at the front-line.**
